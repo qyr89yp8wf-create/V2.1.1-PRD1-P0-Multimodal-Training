@@ -1,0 +1,48 @@
+.vpa-floating-entries {
+  position: fixed !important;
+  top: var(--bc-space-8) !important;
+  right: var(--bc-space-12) !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 2147480100 !important;
+  transform: none !important;
+  display: flex;
+  gap: var(--bc-space-8);
+}
+.vpa-floating-entries button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-6);
+  padding: var(--bc-space-6) var(--bc-space-12);
+  border: 1px solid var(--bc-color-border-default);
+  border-radius: var(--bc-radius-md);
+  background: var(--bc-color-bg-surface);
+  color: var(--bc-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.vpa-floating-entries button:hover { background: var(--bc-color-bg-muted); }
+.vpa-floating-entries button[aria-pressed="true"] { background: var(--bc-color-bg-accent-subtle); }
+.vpa-floating-entries button[aria-hidden="true"] { display: none; }
+.vpa-floating-entries svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.vpa-popup .vpa-markdown h3 {border-left:3px solid #4763dc;padding-left:9px;margin:18px 0 9px;color:#223559;font-size:14px}
+.vpa-popup .vpa-table-wrap {border:1px solid #e1e6ef;border-radius:7px}
+.vpa-popup .vpa-table-wrap th {background:#f2f5fa;color:#415676}
+.vpa-popup .vpa-table-wrap td {line-height:1.65;vertical-align:top}
+.vpa-popup .vpa-table-wrap tr:nth-child(even) td {background:#fafbfe}
+body > aside.vpa-panel {position:fixed;inset:52px 0 12px auto;width:min(440px,54vw);height:auto;max-height:none;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;z-index:2147480099;padding:0;background:#fff;border:1px solid #dae1ee;border-radius:12px 0 0 12px;box-shadow:-4px 8px 28px #192c501c;color:#223450;font:13px/1.6 system-ui,sans-serif}
+.vpa-panel .vpa-panel-header {padding:14px 16px 10px;border-bottom:1px solid #e4e9f2}
+.vpa-panel .vpa-panel-title-row,.vpa-panel .vpa-card-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vpa-panel .vpa-panel-title {font-size:16px;font-weight:650}
+.vpa-panel .vpa-panel-close {border:0;background:transparent;font-size:20px}
+.vpa-panel .vpa-panel-tabs,.vpa-panel .vpa-card-chevron,.vpa-panel .vpa-card-summary {display:none}
+.vpa-panel .vpa-panel-list {min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:8px;background:#f5f7fb}
+.vpa-panel .vpa-card {padding:12px;margin:0 0 8px;background:white;border:1px solid #dde3ec;border-radius:8px}
+.vpa-panel .vpa-card.is-focused {border-color:#526ced;box-shadow:inset 3px 0 #526ced}
+.vpa-panel .vpa-card-main {display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.vpa-panel .vpa-card-number,.vpa-badge[aria-pressed=true] {color:white;background:#4661df;border-radius:4px;padding:1px 5px}
+.vpa-panel .vpa-type-tag {font-size:11px;color:#66758d}
+.vpa-panel .vpa-card-expand {background:none;border:0;color:#4961c9}
+.vpa-panel .vpa-detail-tabs {display:flex;gap:4px;overflow:auto}
+.vpa-panel .vpa-detail-tabs button {flex:0 0 auto;width:auto;padding:3px 6px;background:#f4f6fa;border:0}
+.vpa-floating-entries .vpa-panel-toggle {display:none!important}

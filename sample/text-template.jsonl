@@ -1,0 +1,2 @@
+{"messages":[{"role":"user","content":"请解释什么是监督微调。"},{"role":"assistant","content":"监督微调通过输入和目标回答的示范样本训练模型。"}]}
+{"messages":[{"role":"user","content":"12 加 8 等于多少？"},{"role":"assistant","content":"<think>将 12 加上 8 得到 20。</think>20"}]}

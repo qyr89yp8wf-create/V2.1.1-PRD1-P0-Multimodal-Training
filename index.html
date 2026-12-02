@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="bc-height" content="1000">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的数据集 · PRD1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="bootcamp-ds/tokens.css">
+<link rel="stylesheet" href="bootcamp-ds/components.css">
+<script src="bootcamp-ds/shell.js"></script>
+<script src="bootcamp-ds/blocks.js"></script>
+<script src="model-catalog.js"></script>
+<script src="prd-lists.js?v=3"></script>
+<script src="detail-drawers.js?v=3"></script><script src="flow.js?v=12"></script>
+<link rel="stylesheet" href="annotation-kit/runtime.css">
+<link rel="stylesheet" href="annotation-kit/position.css">
+<link rel="stylesheet" href="dataset-ui.css?v=8">
+<link rel="stylesheet" href="prd-lists.css?v=9">
+<link rel="stylesheet" href="interaction.css"><script defer src="nav-hover.js"></script></head>
+<body>
+<!-- 这一页没有手写结构：只有下面这份规格，由 blocks.js 渲染。改页面就改规格。 -->
+<script>
+BC.page(PRD.prepare({
+  "template": "list",
+  "active": "我的数据集",
+  "breadcrumb": [
+    "数据",
+    "我的数据集"
+  ],
+  "title": "我的数据集",
+  "search": "搜索数据集名称/ID",
+  "actions": [
+    {
+      "label": "新建数据集",
+      "icon": "plus",
+      "kind": "primary"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "title": "数据集名称/ID",
+        "key": "col0",
+        "type": "text"
+      },
+      {
+        "title": "状态",
+        "key": "col1",
+        "type": "text"
+      },
+      {
+        "title": "样本量",
+        "key": "col2",
+        "type": "text"
+      },
+      {
+        "title": "模态类型",
+        "key": "modality",
+        "type": "text"
+      },
+      {
+        "title": "数据用途",
+        "key": "col3",
+        "type": "text"
+      },
+      {
+        "title": "覆盖任务",
+        "key": "col4",
+        "type": "text"
+      },
+      {
+        "title": "更新时间",
+        "key": "col5",
+        "type": "text"
+      },
+      {
+        "title": "操作",
+        "key": "col6",
+        "type": "text"
+      }
+    ],
+    "rows": []
+  },
+  "guide": [
+    {
+      "title": "准备数据",
+      "desc": "收集并筛选多源原始数据，确保数据覆盖面和质量符合训练需求"
+    },
+    {
+      "title": "上传创建",
+      "desc": "上传符合系统格式要求的数据，创建对应数据集"
+    },
+    {
+      "title": "发布锁定",
+      "desc": "将处理后的数据集安全发布，供模型训练或评测使用"
+    },
+    {
+      "title": "训练/评测中引用",
+      "desc": "在模型训练、微调与推理、评测、任务环境等过程中应用数据"
+    }
+  ]
+}));
+</script>
+<script src="annotation-kit/config.local.js"></script>
+<script>if (location.hash !== "#bc-probe") document.addEventListener("DOMContentLoaded", () => { const script = document.createElement("script"); script.src = "annotation-kit/runtime.js"; document.head.append(script); });</script>
+</body>
+</html>
+
+
+
+

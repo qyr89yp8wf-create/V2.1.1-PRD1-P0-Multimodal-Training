@@ -1,0 +1,1 @@
+import{b8 as n}from"./index-a650f046.js";const a="YYYY-MM-DD",m="YYYY-MM-DD HH:mm:ss",D=t=>t!=null&&t!=="",Y=(t,s=a,o="-")=>{if(!D(t))return o;const r=n(t);return r.isValid()?r.format(s):o},e=(t,s="-")=>Y(t,m,s);export{Y as a,e as f};

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="bc-height" content="1220">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建图文数据集 · PRD1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="bootcamp-ds/tokens.css">
+<link rel="stylesheet" href="bootcamp-ds/components.css">
+<script src="bootcamp-ds/shell.js"></script>
+<script src="bootcamp-ds/blocks.js"></script>
+<script src="preview-store.js"></script><script src="prd-lists.js"></script><script src="flow.js?v=8"></script>
+<link rel="stylesheet" href="annotation-kit/runtime.css">
+<link rel="stylesheet" href="annotation-kit/position.css">
+<link rel="stylesheet" href="dataset-ui.css?v=8">
+<link rel="stylesheet" href="interaction.css"><script defer src="nav-hover.js"></script></head>
+<body>
+<!-- 这一页没有手写结构：只有下面这份规格，由 blocks.js 渲染。改页面就改规格。 -->
+<script>
+BC.page(PRD.prepare({
+  "template": "form",
+  "active": "我的数据集",
+  "breadcrumb": [
+    "我的数据集",
+    "新建模型训练数据集"
+  ],
+  "title": "新建模型训练数据集",
+  "sections": [
+    {
+      "title": "基本信息",
+      "fields": [
+        {
+          "type": "input",
+          "label": "数据集名称",
+          "required": true,
+          "placeholder": "请输入数据集名称",
+          "suffix": "0/50",
+          "help": "请输入 2–50 个字符，支持中文、英文、数字及符号 “-”、“_”、“.”，且不能以符号开头。"
+        },
+        {
+          "type": "textarea",
+          "label": "数据集描述",
+          "placeholder": "请输入数据集描述",
+          "count": "0/200"
+        },
+        {
+          "type": "options",
+          "label": "模态类型",
+          "items": [
+            {
+              "title": "文本生成",
+              "desc": "纯文本任务",
+              "checked": true
+            },
+            {
+              "title": "视觉理解",
+              "desc": "图文多模态任务"
+            }
+          ]
+        },
+        {
+          "type": "options",
+          "label": "训练类型",
+          "items": [
+            {
+              "title": "SFT 有监督微调",
+              "desc": "用标注数据进行监督微调",
+              "checked": true
+            },
+            {
+              "title": "RL 强化学习",
+              "desc": "使用任务环境与奖励信号训练"
+            },
+            {
+              "title": "DPO 偏好优化",
+              "desc": "用“优选—次选”偏好数据训练"
+            },
+            {
+              "title": "CPT 继续预训练",
+              "desc": "用无标注领域语料训练"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "数据上传",
+      "fields": [
+        {
+          "type": "upload",
+          "label": "数据文件",
+          "title": "把文件拖到这里，或点击选择",
+          "hint": "上传 ZIP 压缩包，内含样本清单及所需图片",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "label": "导入",
+      "kind": "primary"
+    },
+    {
+      "label": "取消",
+      "kind": "ghost"
+    }
+  ]
+}));
+</script>
+<script src="annotation-kit/config.local.js"></script>
+<script>if (location.hash !== "#bc-probe") document.addEventListener("DOMContentLoaded", () => { const script = document.createElement("script"); script.src = "annotation-kit/runtime.js"; document.head.append(script); });</script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,1 @@
+import{p as s}from"./use-model-testing-3b347142.js";import{a as n}from"./download-d002d9aa.js";import{m as o}from"./index-a650f046.js";const p=()=>({download:async(a,e)=>{try{const r=await s(a);if(!r.presignUrl){o.warning("暂无可下载文件");return}await n(r.presignUrl,r.filename||e),o.success("开始下载")}catch{o.error("下载失败")}}});export{p as u};

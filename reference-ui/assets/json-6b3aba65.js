@@ -1,0 +1,1 @@
+const e=o=>{const r=o.trim();if(!r)return;let t;try{t=JSON.parse(r)}catch{return"请输入合法 JSON"}if(typeof t!="object"||t===null||Array.isArray(t))return"生成参数格式不正确，请参考示例填写"},n=o=>{const r=e(o);if(r)throw new Error(r)};export{e as g,n as v};

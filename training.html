@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="bc-height" content="1000">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型训练 · PRD1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="bootcamp-ds/tokens.css">
+<link rel="stylesheet" href="bootcamp-ds/components.css">
+<script src="bootcamp-ds/shell.js"></script>
+<script src="bootcamp-ds/blocks.js"></script>
+<script src="model-catalog.js"></script>
+<script src="prd-lists.js?v=3"></script>
+<script src="detail-drawers.js?v=3"></script><script src="flow.js?v=12"></script>
+<link rel="stylesheet" href="annotation-kit/runtime.css">
+<link rel="stylesheet" href="annotation-kit/position.css">
+<link rel="stylesheet" href="dataset-ui.css?v=8">
+<link rel="stylesheet" href="prd-lists.css?v=9">
+<link rel="stylesheet" href="interaction.css"><script defer src="nav-hover.js"></script></head>
+<body>
+<!-- 这一页没有手写结构：只有下面这份规格，由 blocks.js 渲染。改页面就改规格。 -->
+<script>
+BC.page(PRD.prepare({
+  "template": "list",
+  "active": "模型训练",
+  "breadcrumb": [
+    "模型",
+    "模型训练"
+  ],
+  "title": "模型训练",
+  "search": "搜索训练任务名称/ID/任务环境名称",
+  "actions": [
+    {
+      "label": "新建模型训练",
+      "kind": "primary",
+      "icon": "plus"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "title": "名称/ID",
+        "key": "col0",
+        "type": "text"
+      },
+      {
+        "title": "状态",
+        "key": "col1",
+        "type": "text"
+      },
+      {
+        "title": "任务进度",
+        "key": "col2",
+        "type": "text"
+      },
+      {
+        "title": "基础模型",
+        "key": "col3",
+        "type": "text"
+      },
+      {
+        "title": "模态类型",
+        "key": "modality",
+        "type": "text"
+      },
+      {
+        "title": "训练方法",
+        "key": "col4",
+        "type": "text"
+      },
+      {
+        "title": "参数更新",
+        "key": "col5",
+        "type": "text"
+      },
+      {
+        "title": "更新时间",
+        "key": "col6",
+        "type": "text"
+      },
+      {
+        "title": "操作",
+        "key": "col7",
+        "type": "text"
+      }
+    ],
+    "rows": []
+  },
+  "guide": [
+    {
+      "title": "准备任务环境 / 数据",
+      "desc": "配置任务环境，或上传所需数据集，为模型训练做好前置准备"
+    },
+    {
+      "title": "配置并训练",
+      "desc": "选择相应的算法并配置好参数，正式启动模型的自动训练任务"
+    },
+    {
+      "title": "同步到我的模型",
+      "desc": "对训练完成的模型进行效果评估，并将最终合格模型同步至我的模型库供后续使用"
+    }
+  ]
+}));
+</script>
+<script src="annotation-kit/config.local.js"></script>
+<script>if (location.hash !== "#bc-probe") document.addEventListener("DOMContentLoaded", () => { const script = document.createElement("script"); script.src = "annotation-kit/runtime.js"; document.head.append(script); });</script>
+</body>
+</html>
+
+
+
+

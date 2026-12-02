@@ -1,0 +1,7 @@
+.prd-model-tags{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}.prd-model-tag{display:inline-flex;align-items:center;padding:0 7px;line-height:21px;font-size:12px;font-weight:400;border-radius:5px;background:#f0f2f6;color:#46516a;white-space:nowrap}.prd-model-tag[data-mode="图文理解"]{background:#edf1ff;color:#4056bd}
+.prd-native-nav-toggle{border:0;background:none;color:#747f95;cursor:pointer;display:inline-grid;place-items:center;width:26px;height:28px;border-radius:5px}.prd-native-nav-toggle:hover{background:#edf0f5}
+aside [class*="_logoSection_"]{display:flex;align-items:center;justify-content:space-between;gap:4px}
+aside [class*="_logoSection_"] img{min-width:0;max-width:calc(100% - 30px);object-fit:contain}
+aside[data-collapsed="true"]{width:64px!important;min-width:64px!important;flex:0 0 64px!important}
+aside[data-collapsed="true"] [class*="_logoSection_"],aside[data-collapsed="true"] a,aside[data-collapsed="true"] [class*="_footerInner_"]{justify-content:center;padding-inline:0}
+aside[data-collapsed="true"] [class*="_logoIcon_"],aside[data-collapsed="true"] [class*="_menuLabel_"],aside[data-collapsed="true"] [class*="_sectionTitle_"],aside[data-collapsed="true"] [class*="_username_"],aside[data-collapsed="true"] [class*="_messageButton_"]{display:none}

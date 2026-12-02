@@ -1,0 +1,307 @@
+/* 西文字体随设计系统一起分发（可变字重），不依赖网络。中文用 Noto Sans SC：联网时取网络字体，否则用本机安装的 */
+@font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+/* Bootcamp Design System · Original 配色版 · tokens
+ * 模块、间距、圆角、字体与 2.0 相同；颜色取自 Figma 旧「Design System」页的色板和现有页面的实际用色。
+ * 规则：组件和页面只允许引用语义变量（--bc-color-* / --bc-space-* / --bc-radius-* / --bc-shadow-*），
+ *       不直接引用原始色阶（--bc-o-* / --bc-gray-* 等），更不允许写十六进制色值。
+ * 暗色：产品里只有 Web IDE 使用，在它的根节点加 data-theme="dark"。其他页面没有深色模式。
+ * 主色：brand-6 = #415BE4（旧色板 Brand1-6）；链接与蓝色文字 = #4457F4（现有页面里实际使用的值）。
+ */
+
+:root {
+  /* ---------- Primitives：仅供下方语义变量取值 ---------- */
+  --bc-gray-0: #ffffff;
+  --bc-gray-25: #f8f9fb;
+  --bc-gray-50: #f1f3f6;
+  --bc-gray-100: #e6e9ee;
+  --bc-gray-200: #dadee5;
+  --bc-gray-300: #c9ced8;
+  --bc-gray-400: #9ba2b0;
+  --bc-gray-450: #868d9c;
+  --bc-gray-500: #656c7b;
+  --bc-gray-550: #5f6675;
+  --bc-gray-600: #505767;
+  --bc-gray-700: #394052;
+  --bc-gray-800: #242c40;
+  --bc-gray-850: #1a2030;
+  --bc-gray-900: #131826;
+  --bc-gray-950: #0b0e17;
+
+  --bc-blue-50: #eff3fc;
+  --bc-blue-100: #dee7f8;
+  --bc-blue-200: #bdcdf1;
+  --bc-blue-300: #91abe6;
+  --bc-blue-400: #5f83d8;
+  --bc-blue-500: #3763c8;
+  --bc-blue-600: #2450b0;
+  --bc-blue-700: #183888;
+  --bc-blue-800: #142f73;
+  --bc-blue-900: #10265c;
+  --bc-blue-950: #0a1838;
+
+  --bc-green-50: #eef7f2;
+  --bc-green-400: #4cc38a;
+  --bc-green-500: #2e9e6b;
+  --bc-green-600: #217a52;
+  --bc-green-900: #0f3324;
+  --bc-amber-400: #e5a93b;
+  --bc-amber-500: #bd8010;
+  --bc-red-50: #fcefed;
+  --bc-red-400: #f0675d;
+  --bc-red-500: #d5453b;
+  --bc-red-600: #b5372e;
+  --bc-red-900: #45130f;
+  --bc-aqua-400: #22c7ba;
+  --bc-aqua-500: #0fa99e;
+
+  /* 原配色色板（旧 Design System 页 · Colors 颜色）。亮色主题的语义变量全部从这里取值 */
+  --bc-o-brand-1: #e8f0ff;   /* 浅色 / 白底悬浮 */
+  --bc-o-brand-2: #c4d4fa;   /* 禁用 */
+  --bc-o-brand-4: #809aef;   /* 特殊场景 */
+  --bc-o-brand-5: #607be9;   /* 悬浮 */
+  --bc-o-brand-6: #415be4;   /* 常规 */
+  --bc-o-brand-7: #293dbe;   /* 点击 */
+  --bc-o-link: #4457f4;      /* 现有页面里链接、蓝色文字的实际取值 */
+  --bc-o-line-1: #f4f5f9;    /* 分割线 */
+  --bc-o-line-2: #ebecf0;    /* hover / 按钮描边 */
+  --bc-o-line-3: #d7d8dd;    /* 默认 / 按钮描边 */
+  --bc-o-line-4: #93969d;    /* 点击 / 按钮描边 */
+  --bc-o-fill-0: #ffffff;
+  --bc-o-fill-1: #f8f9fb;    /* 浅 / 大面积色块（页面里实际用 #F8F9FB） */
+  --bc-o-fill-2: #f4f5f9;    /* 常规 / 白底悬浮 */
+  --bc-o-fill-3: #ebecf0;    /* 深 / 灰底悬浮 / 禁用 */
+  --bc-o-fill-4: #b4b6bc;    /* 重 / 特殊场景 */
+  --bc-o-fill-5: #464a53;    /* 强调 / 图标 */
+  --bc-o-ink: #121316;       /* 蒙版、阴影 */
+  --bc-o-text-5: #242f42;    /* 强调 / 正文标题 */
+  --bc-o-text-4: #394553;    /* 常规文字 */
+  --bc-o-text-3: #80889f;    /* 表格标题 / 说明 */
+  --bc-o-text-2: #9696b0;    /* 次要信息 */
+  --bc-o-text-1: #bfbece;    /* 置灰信息 */
+  --bc-o-success-1: #daf2e4; --bc-o-success-6: #00b365; --bc-o-success-7: #008c54; --bc-o-success-text: #117c4d;
+  --bc-o-warning-1: #fff7e6; --bc-o-warning-6: #ff8800; --bc-o-warning-7: #d96c00;
+  --bc-o-danger-1: #fff3f0;  --bc-o-danger-6: #f5483b;  --bc-o-danger-7: #cf2d27;
+
+  /* ---------- Size ---------- */
+  --bc-space-0: 0;
+  --bc-space-2: 2px;
+  --bc-space-4: 4px;
+  --bc-space-6: 6px;
+  --bc-space-8: 8px;
+  --bc-space-10: 10px;
+  --bc-space-12: 12px;
+  --bc-space-16: 16px;
+  --bc-space-20: 20px;
+  --bc-space-24: 24px;
+  --bc-space-32: 32px;
+  --bc-space-40: 40px;
+  --bc-space-48: 48px;
+  --bc-space-64: 64px;
+
+  --bc-radius-xs: 4px;   /* 复选框 */
+  --bc-radius-sm: 6px;   /* 标签、分段项、菜单项 */
+  --bc-radius-md: 8px;   /* 按钮、输入框等控件 */
+  --bc-radius-lg: 12px;  /* 卡片、表格、选项卡片 */
+  --bc-radius-xl: 16px;  /* 弹窗 */
+  --bc-radius-full: 999px; /* 状态徽标、头像 */
+
+  --bc-control-h-sm: 28px;
+  --bc-control-h-md: 32px;
+  --bc-control-h-lg: 36px;
+  --bc-sidebar-w: 232px;
+  --bc-sidebar-w-collapsed: 64px;
+
+  /* ---------- Motion ---------- */
+  /* 只对 opacity / transform / color 做过渡；不对宽高、位置做动画（折叠展开除外） */
+  --bc-duration-instant: 80ms;   /* 按下反馈 */
+  --bc-duration-fast: 120ms;     /* 悬停、聚焦的颜色与描边 */
+  --bc-duration-base: 200ms;     /* 菜单、气泡、Tooltip、开关、分段切换 */
+  --bc-duration-slow: 280ms;     /* 弹窗、抽屉、Toast 进入 */
+  --bc-ease-out: cubic-bezier(0.2, 0, 0, 1);    /* 进入：先快后慢 */
+  --bc-ease-in: cubic-bezier(0.4, 0, 1, 1);     /* 离开：用进入时长的 75% */
+  --bc-ease-linear: linear;                      /* 进度、旋转、骨架闪动 */
+
+  /* ---------- Layer ---------- */
+  --bc-z-sticky: 10;
+  --bc-z-dropdown: 100;
+  --bc-z-drawer: 200;
+  --bc-z-dialog: 300;
+  --bc-z-toast: 400;
+  --bc-z-tooltip: 500;
+
+  /* ---------- Typography ---------- */
+  /* Geist 排在前面：西文与数字走 Geist，中文自动回落到 Noto Sans SC，不需要手动分段设字体 */
+  --bc-font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --bc-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --bc-text-display: 700 32px/40px var(--bc-font-sans);
+  --bc-text-heading-24: 700 24px/32px var(--bc-font-sans);
+  --bc-text-heading-20: 700 20px/28px var(--bc-font-sans);
+  --bc-text-heading-16: 500 16px/24px var(--bc-font-sans);
+  --bc-text-title-14: 500 14px/22px var(--bc-font-sans);
+  --bc-text-body-14: 400 14px/22px var(--bc-font-sans);
+  --bc-text-label-13: 500 13px/20px var(--bc-font-sans);
+  --bc-text-body-13: 400 13px/20px var(--bc-font-sans);
+  --bc-text-label-12: 500 12px/18px var(--bc-font-sans);
+  --bc-text-caption-12: 400 12px/18px var(--bc-font-sans);
+  --bc-text-metric-28: 600 28px/36px var(--bc-font-sans);
+  --bc-text-metric-20: 600 20px/28px var(--bc-font-sans);
+  --bc-text-mono-13: 400 13px/20px var(--bc-font-mono);
+  --bc-text-mono-12: 400 12px/18px var(--bc-font-mono);
+  --bc-text-mono-11: 400 11px/16px var(--bc-font-mono);
+
+  /* ---------- Semantic colour · Light ---------- */
+  --bc-color-bg-canvas: var(--bc-o-fill-0);
+  --bc-color-bg-surface: var(--bc-o-fill-0);
+  --bc-color-bg-surface-raised: var(--bc-o-fill-0);
+  --bc-color-bg-subtle: var(--bc-o-fill-1);
+  --bc-color-bg-muted: var(--bc-o-fill-2);
+  --bc-color-bg-inverse: var(--bc-o-fill-5);
+  --bc-color-bg-overlay: rgb(18 19 22 / 0.7);
+  --bc-color-bg-disabled: var(--bc-o-fill-2);
+  --bc-color-bg-action: var(--bc-o-brand-6);          /* logo 蓝 */
+  --bc-color-bg-action-hover: var(--bc-o-brand-5);
+  --bc-color-bg-action-pressed: var(--bc-o-brand-7);
+  --bc-color-bg-accent: var(--bc-o-brand-6);
+  --bc-color-bg-accent-subtle: var(--bc-o-brand-1);
+
+  --bc-color-text-primary: var(--bc-o-text-4);       /* logo 字标色 */
+  --bc-color-text-secondary: var(--bc-o-text-3);
+  --bc-color-text-tertiary: var(--bc-o-text-2);
+  --bc-color-text-placeholder: var(--bc-o-fill-4);
+  --bc-color-text-disabled: var(--bc-o-text-1);
+  --bc-color-text-inverse: var(--bc-o-fill-0);
+  --bc-color-text-on-action: var(--bc-o-fill-0);
+  --bc-color-text-accent: var(--bc-o-link);
+  --bc-color-text-danger: var(--bc-o-danger-6);
+
+  --bc-color-border-subtle: var(--bc-o-line-2);
+  --bc-color-border-default: var(--bc-o-line-3);
+  --bc-color-border-strong: var(--bc-o-line-3);
+  --bc-color-border-accent: var(--bc-o-brand-6);
+  --bc-color-border-danger: var(--bc-o-danger-6);
+
+  --bc-color-icon-default: var(--bc-o-fill-5);
+  --bc-color-icon-subtle: var(--bc-o-fill-4);
+  --bc-color-icon-strong: var(--bc-o-text-5);
+  --bc-color-icon-accent: var(--bc-o-brand-6);
+  --bc-color-icon-on-action: var(--bc-o-fill-0);
+  --bc-color-icon-disabled: var(--bc-o-line-3);
+
+  --bc-color-status-success-solid: var(--bc-o-success-6);
+  --bc-color-status-success-bg: var(--bc-o-success-1);
+  --bc-color-status-success-text: var(--bc-o-success-text);
+  --bc-color-status-running-solid: var(--bc-o-brand-6);
+  --bc-color-status-running-halo: rgb(65 91 228 / 0.22);
+  --bc-color-status-warning-solid: var(--bc-o-warning-6);
+  --bc-color-status-danger-solid: var(--bc-o-danger-6);
+  --bc-color-status-danger-bg: var(--bc-o-danger-1);
+  --bc-color-status-neutral-solid: var(--bc-o-fill-4);
+  --bc-color-status-info-solid: var(--bc-o-fill-5);
+
+  /* 原配色新增：标题用更深一档；状态标签是「浅底 + 同色字」 */
+  --bc-color-text-strong: var(--bc-o-text-5);
+  --bc-color-status-running-bg: var(--bc-o-brand-1);
+  --bc-color-status-running-text: var(--bc-o-brand-7);
+  --bc-color-status-warning-bg: var(--bc-o-warning-1);
+  --bc-color-status-warning-text: var(--bc-o-warning-7);
+  --bc-color-status-danger-text: var(--bc-o-danger-6);
+  --bc-color-status-neutral-bg: var(--bc-o-fill-3);
+  --bc-color-status-neutral-text: var(--bc-o-fill-5);
+
+  --bc-color-chart-1: var(--bc-o-brand-6);
+  --bc-color-chart-2: var(--bc-o-success-6);
+  --bc-color-chart-3: var(--bc-o-warning-6);
+  --bc-color-chart-grid: var(--bc-o-line-2);
+
+  /* ---------- Elevation ---------- */
+  --bc-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
+  --bc-shadow-card: 0 1px 2px rgb(19 24 38 / 0.05), 0 4px 12px rgb(19 24 38 / 0.04);
+  --bc-shadow-button: 0 1px 2px rgb(0 0 0 / 0.05);
+  --bc-shadow-button-primary: 0 1px 2px rgb(41 61 190 / 0.24);
+  --bc-shadow-md: 0 2px 6px rgb(0 0 0 / 0.05), 0 12px 28px rgb(0 0 0 / 0.08);
+  --bc-shadow-lg: 0 4px 12px rgb(0 0 0 / 0.06), 0 24px 56px rgb(0 0 0 / 0.14);
+  --bc-shadow-selected: 0 0 0 3px rgb(65 91 228 / 0.12);
+  --bc-shadow-bar: 0 -1px 0 var(--bc-color-border-subtle), 0 -6px 16px rgb(19 24 38 / 0.05);   /* 固定在底部、压在内容之上的操作栏 */
+  --bc-shadow-lift: 0 1px 2px rgb(19 24 38 / 0.06), 0 6px 16px rgb(19 24 38 / 0.07);          /* 可点击的物件悬停时抬起一级 */
+  --bc-focus-accent: 0 0 0 3px rgb(65 91 228 / 0.22);
+  --bc-focus-danger: 0 0 0 3px rgb(213 69 59 / 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bc-color-bg-canvas: var(--bc-gray-950);
+  --bc-color-bg-surface: var(--bc-gray-900);
+  --bc-color-bg-surface-raised: var(--bc-gray-850);
+  --bc-color-bg-subtle: var(--bc-gray-850);
+  --bc-color-bg-muted: var(--bc-gray-800);
+  --bc-color-bg-inverse: var(--bc-gray-25);
+  --bc-color-bg-overlay: rgb(0 0 0 / 0.7);
+  --bc-color-bg-disabled: var(--bc-gray-850);
+  --bc-color-bg-action: var(--bc-blue-500);
+  --bc-color-bg-action-hover: var(--bc-blue-600);
+  --bc-color-bg-action-pressed: var(--bc-blue-700);
+  --bc-color-bg-accent: var(--bc-blue-400);
+  --bc-color-bg-accent-subtle: var(--bc-blue-950);
+
+  --bc-color-text-primary: var(--bc-gray-25);
+  --bc-color-text-secondary: var(--bc-gray-400);
+  --bc-color-text-tertiary: var(--bc-gray-450);
+  --bc-color-text-placeholder: var(--bc-gray-500);
+  --bc-color-text-disabled: var(--bc-gray-700);
+  --bc-color-text-inverse: var(--bc-gray-900);
+  --bc-color-text-accent: var(--bc-blue-300);
+  --bc-color-text-danger: var(--bc-red-400);
+
+  --bc-color-border-subtle: var(--bc-gray-800);
+  --bc-color-border-default: var(--bc-gray-800);
+  --bc-color-border-strong: var(--bc-gray-700);
+  --bc-color-border-accent: var(--bc-blue-400);
+  --bc-color-border-danger: var(--bc-red-400);
+
+  --bc-color-icon-default: var(--bc-gray-400);
+  --bc-color-icon-subtle: var(--bc-gray-500);
+  --bc-color-icon-strong: var(--bc-gray-25);
+  --bc-color-icon-accent: var(--bc-blue-300);
+  --bc-color-icon-disabled: var(--bc-gray-700);
+
+  --bc-color-status-success-solid: var(--bc-green-400);
+  --bc-color-status-success-bg: var(--bc-green-900);
+  --bc-color-status-success-text: var(--bc-green-400);
+  --bc-color-status-running-solid: var(--bc-blue-400);
+  --bc-color-status-running-halo: rgb(95 131 216 / 0.32);
+  --bc-color-status-warning-solid: var(--bc-amber-400);
+  --bc-color-status-danger-solid: var(--bc-red-400);
+  --bc-color-status-danger-bg: var(--bc-red-900);
+  --bc-color-status-neutral-solid: var(--bc-gray-600);
+  --bc-color-status-info-solid: var(--bc-gray-25);
+
+  --bc-color-chart-1: var(--bc-blue-400);
+  --bc-color-chart-2: var(--bc-gray-25);
+  --bc-color-chart-3: var(--bc-aqua-400);
+  --bc-color-chart-grid: var(--bc-gray-800);
+
+  --bc-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --bc-shadow-button-primary: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.5);
+  --bc-shadow-selected: 0 0 0 3px rgb(95 131 216 / 0.2);
+  --bc-focus-accent: 0 0 0 3px rgb(95 131 216 / 0.32);
+  /* 原配色：IDE 里的强调色也用品牌蓝 */
+  --bc-color-bg-action: var(--bc-o-brand-6);
+  --bc-color-bg-action-hover: var(--bc-o-brand-5);
+  --bc-color-bg-action-pressed: var(--bc-o-brand-7);
+  --bc-color-bg-accent: var(--bc-o-brand-5);
+  --bc-color-text-accent: var(--bc-o-brand-4);
+  --bc-color-border-accent: var(--bc-o-brand-5);
+  --bc-color-icon-accent: var(--bc-o-brand-4);
+  --bc-color-status-running-solid: var(--bc-o-brand-5);
+  --bc-color-text-strong: var(--bc-gray-0);
+  --bc-color-status-success-text: var(--bc-green-400);
+  --bc-color-status-running-bg: rgb(96 123 233 / 0.2);
+  --bc-color-status-running-text: var(--bc-o-brand-4);
+  --bc-color-status-warning-bg: rgb(255 136 0 / 0.16);
+  --bc-color-status-warning-text: var(--bc-amber-400);
+  --bc-color-status-danger-text: var(--bc-red-400);
+  --bc-color-status-neutral-bg: var(--bc-gray-800);
+  --bc-color-status-neutral-text: var(--bc-gray-300);
+}

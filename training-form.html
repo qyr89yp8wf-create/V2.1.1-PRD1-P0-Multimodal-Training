@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="bc-height" content="2550">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建图文训练 · PRD1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="bootcamp-ds/tokens.css">
+<link rel="stylesheet" href="bootcamp-ds/components.css">
+<script src="bootcamp-ds/shell.js"></script>
+<script src="bootcamp-ds/blocks.js"></script>
+<script src="model-catalog.js"></script>
+<script src="prd-lists.js?v=2"></script>
+<script src="vision-recipe.js"></script>
+<script src="flow.js?v=9"></script>
+<link rel="stylesheet" href="annotation-kit/runtime.css">
+<link rel="stylesheet" href="annotation-kit/position.css">
+<link rel="stylesheet" href="dataset-ui.css?v=9">
+<link rel="stylesheet" href="model-tags.css"><link rel="stylesheet" href="interaction.css"><script defer src="nav-hover.js"></script></head>
+<body>
+<!-- 这一页没有手写结构：只有下面这份规格，由 blocks.js 渲染。改页面就改规格。 -->
+<script>
+BC.page(PRD.prepare({
+  "template": "form",
+  "active": "模型训练",
+  "breadcrumb": [
+    "模型",
+    "模型训练",
+    "新建模型训练"
+  ],
+  "title": "新建模型训练",
+  "sections": [
+    {
+      "title": "基本信息",
+      "fields": [
+        {
+          "type": "input",
+          "label": "任务名称",
+          "value": "",
+          "required": true,
+          "placeholder": "请输入训练名称",
+          "help": "请输入 2–50 个字符，支持中文、英文、数字及符号「-」「_」「.」，首字符为中文、字母或数字。",
+          "suffix": "0/50"
+        },
+        {
+          "type": "textarea",
+          "label": "任务描述",
+          "value": "",
+          "placeholder": "请输入训练描述",
+          "count": "0/200"
+        }
+      ]
+    },
+    {
+      "title": "模型与训练阶段",
+      "fields": [
+        {
+          "type": "select",
+          "label": "基础模型",
+          "value": "Intern-S2-Preview"
+        },
+        {
+          "type": "options",
+          "label": "模态类型",
+          "items": [
+            {
+              "title": "文本生成",
+              "desc": "纯文本任务",
+              "checked": true
+            },
+            {
+              "title": "视觉理解",
+              "desc": "图文多模态任务"
+            }
+          ]
+        },
+        {
+          "type": "options",
+          "label": "训练阶段",
+          "items": [
+            {
+              "title": "SFT 有监督微调",
+              "desc": "使用标注数据进行有监督微调",
+              "checked": true
+            },
+            {
+              "title": "RL 强化学习",
+              "desc": "让模型在任务环境中持续探索，并基于执行反馈优化策略"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "数据配置",
+      "fields": [
+        {
+          "type": "select",
+          "label": "训练数据",
+          "value": "",
+          "required": true
+        },
+        {
+          "type": "options",
+          "label": "验证数据",
+          "value": "从训练集拆分",
+          "items": [
+            {
+              "title": "训练集拆分",
+              "desc": "按比例从训练数据中划出验证集",
+              "checked": true
+            },
+            {
+              "title": "指定数据",
+              "desc": "使用独立的验证集"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "label": "指定验证集",
+          "value": ""
+        },
+        {
+          "type": "input",
+          "label": "拆分比例",
+          "value": "5",
+          "suffix": "%",
+          "help": "填写 1–50 的整数。"
+        }
+      ]
+    },
+    {
+      "title": "参数配置",
+      "fields": [
+        {
+          "type": "options",
+          "label": "参数更新方法",
+          "value": "SFT / LoRA",
+          "items": [
+            {
+              "title": "全量更新",
+              "desc": "更新模型的全部参数，效果好但更耗资源"
+            },
+            {
+              "title": "LoRA",
+              "desc": "更新少量参数，训练更快、更省显存",
+              "checked": true
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "title": "训练参数",
+      "fields": [
+        {
+          "type": "input",
+          "label": "保存间隔（checkpoint_interval）",
+          "value": "100",
+          "help": "每隔多少步保存一次模型检查点，频率越高越安全但占用更多存储"
+        },
+        {
+          "type": "input",
+          "label": "日志间隔（log_interval）",
+          "value": "1",
+          "help": "每隔多少步打印一次日志"
+        },
+        {
+          "type": "input",
+          "label": "随机种子（seed）",
+          "value": "1",
+          "help": "固定训练过程中的随机行为，提升实验可复现性。"
+        },
+        {
+          "type": "more",
+          "label": "更多设置"
+        },
+        {
+          "type": "input",
+          "label": "最大上下文长度（max_length）",
+          "value": "512",
+          "help": "控制输入序列的最大 token 长度。"
+        },
+        {
+          "type": "toggle",
+          "label": "拼接到最大长度（pack_to_max_length）",
+          "title": "拼接到最大长度（pack_to_max_length）",
+          "desc": "将多条数据拼接到最大长度，关闭时按单条数据长度填充。",
+          "checked": true
+        },
+        {
+          "type": "input",
+          "label": "学习率（lr）",
+          "value": "0.00003",
+          "help": "控制模型参数更新的步长，较大的值收敛更快但可能不稳定。"
+        },
+        {
+          "type": "input",
+          "label": "全局批次大小（global_batch_size）",
+          "value": "8",
+          "help": "每次参数更新使用的总样本数，较大的值需要更多显存。"
+        },
+        {
+          "type": "input",
+          "label": "总训练轮数（total_epoch）",
+          "value": "3",
+          "help": "完整遍历训练集的次数。"
+        },
+        {
+          "type": "input",
+          "label": "数据采样比例（sample_ratio）",
+          "value": "1",
+          "help": "1 表示使用全部数据，小于 1 时随机采样。"
+        },
+        {
+          "type": "input",
+          "label": "数据加载线程数（num_workers）",
+          "value": "4",
+          "help": "增加线程可加速预处理，也会占用更多 CPU 资源。"
+        },
+        {
+          "type": "select",
+          "label": "学习率调度类型（lr_type）",
+          "value": "cosine",
+          "help": "控制学习率随训练进度变化的策略。"
+        },
+        {
+          "type": "input",
+          "label": "预热比例（warmup_ratio）",
+          "value": "0.03",
+          "help": "训练初期逐步增加学习率的比例。"
+        },
+        {
+          "type": "input",
+          "label": "最小学习率（lr_min）",
+          "value": "0",
+          "help": "学习率调度的下限值。"
+        },
+        {
+          "type": "input",
+          "label": "最大保存数量（checkpoint_maxkeep）",
+          "value": "3",
+          "help": "最多保留的检查点数量，超出后删除最旧的检查点。"
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "label": "提交",
+      "kind": "primary"
+    },
+    {
+      "label": "仅保存",
+      "kind": "secondary"
+    },
+    {
+      "label": "取消",
+      "kind": "ghost"
+    }
+  ]
+}));
+</script>
+<script src="annotation-kit/config.local.js"></script>
+<script>if (location.hash !== "#bc-probe") document.addEventListener("DOMContentLoaded", () => { const script = document.createElement("script"); script.src = "annotation-kit/runtime.js"; document.head.append(script); });</script>
+</body>
+</html>
+
+
+
+
+

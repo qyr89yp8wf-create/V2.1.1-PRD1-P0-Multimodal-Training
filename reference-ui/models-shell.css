@@ -1,0 +1,13 @@
+
+body[data-shared-shell]{margin:0}
+#models-shell #root{min-width:0}
+#models-shell #root [class*="_page_"],#models-shell #root .min-h-screen,#models-shell #root main{height:auto;min-height:0;width:100%;margin:0;flex:1}
+#models-shell main [data-bc-list-title]::before{display:none!important}
+#models-shell .bc-sidebar{font:var(--bc-text-body-14)}
+#models-shell input,.ant-modal input,.ant-modal textarea{font:var(--bc-text-body-14);color:var(--bc-color-text-primary)}
+body[data-shared-shell] .ant-modal .ant-form-item-label label{font:var(--bc-text-label-13);color:var(--bc-color-text-primary)}
+body[data-shared-shell] .ant-modal .ant-input-affix-wrapper,#models-shell .ant-input-affix-wrapper{border:1px solid var(--bc-color-border-default);border-radius:var(--bc-radius-md);background:var(--bc-color-bg-surface);box-shadow:none}
+body[data-shared-shell] .ant-modal .ant-input-affix-wrapper:focus-within,#models-shell .ant-input-affix-wrapper:focus-within{border-color:var(--bc-color-border-accent);box-shadow:var(--bc-focus-accent)}
+body[data-shared-shell] .ant-modal textarea{min-height:76px;resize:vertical}
+body[data-shared-shell] .ant-modal .ant-btn{border-radius:var(--bc-radius-md);font:var(--bc-text-label-13)}
+body[data-shared-shell] .ant-modal .ant-btn-primary{background:var(--bc-color-bg-action);color:var(--bc-color-text-on-action)}

@@ -1,0 +1,3 @@
+{"messages": [{"role": "user", "content": "<image>请描述图中温度与产率的变化趋势。"}, {"role": "assistant", "content": "随着温度从20°C升高至80°C，产率总体上升，在80°C附近达到最高点；温度继续升高至120°C时，产率下降。"}], "images": ["images/chart.png"]}
+{"messages": [{"role": "user", "content": "第一张图：<image>\n第二张图：<image>\n比较实验A与实验B，二者的产率最高点分别对应哪个温度？"}, {"role": "assistant", "content": "实验A和实验B的产率最高点都对应80°C。两组实验均表现为随温度升高先上升、后下降。"}], "images": ["images/chart.png", "images/chart-b.png"]}
+{"messages": [{"role": "user", "content": "<image>这张图中，哪个已测试温度的产率最高？"}, {"role": "assistant", "content": "在已测试的温度中，80°C对应的产率最高。"}, {"role": "user", "content": "能据此确定所有温度中的最佳温度就是80°C吗？"}, {"role": "assistant", "content": "这张图只能说明80°C是已测试温度中产率最高的点。若要更准确确定最佳温度，还需要在80°C附近增加温度采样并进行重复实验。"}], "images": ["images/chart.png"]}
