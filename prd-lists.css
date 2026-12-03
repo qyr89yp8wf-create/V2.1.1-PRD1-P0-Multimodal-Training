@@ -39,7 +39,7 @@
 .prd-table-scroll{overflow-x:auto;position:relative;border-radius:inherit}
 .prd-table-scroll>.bc-table{min-width:1100px}
 .prd-table-scroll th,.prd-table-scroll td{white-space:nowrap}
-.prd-table-scroll th:last-child,.prd-table-scroll td:last-child{position:sticky;right:0;z-index:2;background:var(--bc-color-bg-surface);box-shadow:-5px 0 7px -7px rgb(18 19 22 / 35%)}
+.prd-table-scroll th:last-child,.prd-table-scroll td:last-child{position:sticky;right:0;z-index:2;background:var(--bc-color-bg-surface)}
 .prd-table-scroll th:last-child{background:var(--bc-color-bg-subtle);z-index:3}
 .prd-table-scroll .prd-pop-body{position:fixed;z-index:20}
 .prd-head-tools{height:18px}.prd-head-tools img{display:block;width:14px;height:14px}
@@ -58,7 +58,7 @@
 .prd-reference-list .bc-table td{height:56px}
 .prd-reference-list .bc-table th,.prd-reference-list .bc-table td{padding-inline:12px}
 .prd-reference-list .bc-table :is(th,td):first-child{padding-inline-start:16px}
-.prd-reference-list .bc-table :is(th,td):last-child{position:sticky;right:0;box-shadow:-5px 0 10px -6px #18254140}
+.prd-reference-list .bc-table :is(th,td):last-child{position:sticky;right:0}
 .prd-reference-list .prd-row-actions>button,.prd-reference-list .prd-row-actions>details{font-size:14px;margin-inline:6px}
 .prd-reference-list .bc-table td:first-child small{font:var(--bc-text-mono-12);margin-top:2px}
 .prd-reference-list .bc-table-footer{height:52px;border-top:1px solid var(--bc-color-border-subtle)}
@@ -69,3 +69,6 @@
 .prd-table-scroll .prd-row-menu{position:fixed;inset:auto;margin:0;min-width:96px;padding:4px}
 .prd-row-menu:popover-open{display:grid}
 .prd-row-menu>button{display:block;width:100%;margin:0;padding:7px 12px;text-align:left}
+
+.prd-table-viewport{position:relative;min-width:0}
+.prd-table-viewport.has-covered-columns::after{content:'';position:absolute;top:0;right:var(--action-width);height:var(--table-height);width:9px;background:linear-gradient(to right,transparent,rgb(24 37 65 / 12%));pointer-events:none;z-index:4}

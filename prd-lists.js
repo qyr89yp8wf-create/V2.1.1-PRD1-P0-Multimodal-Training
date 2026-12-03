@@ -31,7 +31,19 @@
     const footer=document.querySelector('.bc-table-footer')||table.parentElement.appendChild(Object.assign(document.createElement('div'),{className:'bc-table-footer'}));
     const scroller=document.createElement('div');scroller.className='prd-table-scroll';scroller.tabIndex=0;
     scroller.setAttribute('aria-label','横向滚动表格');table.before(scroller);scroller.append(table);
-    scroller.addEventListener('scroll',()=>closePopovers());
+    const viewport=document.createElement('div');
+    viewport.className='prd-table-viewport';
+    scroller.before(viewport);viewport.append(scroller);
+    const actionHead=()=>table.tHead.rows[0].lastElementChild;
+    function syncActionEdge(){
+      const remaining=scroller.scrollWidth-scroller.clientWidth-scroller.scrollLeft;
+      viewport.classList.toggle('has-covered-columns',remaining>1);
+      viewport.style.setProperty('--action-width',actionHead().getBoundingClientRect().width+'px');
+      viewport.style.setProperty('--table-height',scroller.clientHeight+'px');
+    }
+    const edgeObserver=new ResizeObserver(syncActionEdge);
+    [scroller,table].forEach(el=>edgeObserver.observe(el));
+    scroller.addEventListener('scroll',()=>{syncActionEdge();closePopovers();});
     const dismissRowMenu=()=>scroller.querySelector('.prd-row-menu:popover-open')?.hidePopover();
     document.addEventListener('scroll',dismissRowMenu,true);
     window.addEventListener('resize',dismissRowMenu);
