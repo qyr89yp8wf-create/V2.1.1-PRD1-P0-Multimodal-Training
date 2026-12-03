@@ -134,9 +134,38 @@
       const controls=document.createElement('div');controls.className='prd-page-controls';
       const prev=button('‹'),next=button('›');prev.disabled=page===1;next.disabled=page===max;prev.setAttribute('aria-label','上一页');next.setAttribute('aria-label','下一页');prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};
       const current=button(String(page),'prd-current');current.setAttribute('aria-current','page');current.disabled=true;
-      const sizes=document.createElement('select');sizes.setAttribute('aria-label','每页条数');
-      [10,20,50,100].forEach(n=>sizes.add(new Option(n+' 条/页',String(n),false,size===n)));sizes.onchange=()=>{size=+sizes.value;page=1;draw();};
-      controls.append(prev,current,next,sizes);footer.append(controls);
+      const sizes=button(size+' 条/页','prd-size-trigger');
+      sizes.setAttribute('aria-label','每页条数，当前 '+size+' 条');
+      sizes.setAttribute('aria-haspopup','listbox');
+      sizes.setAttribute('aria-expanded','false');
+      const menu=document.createElement('div');
+      menu.className='prd-size-menu';
+      menu.popover='auto';
+      menu.setAttribute('role','listbox');
+      menu.setAttribute('aria-label','每页条数');
+      sizes.popoverTargetElement=menu;
+      [10,20,50].forEach(n=>{
+        const item=button(n+' 条/页');
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected',String(n===size));
+        item.onclick=()=>{menu.hidePopover();size=n;page=1;draw();footer.querySelector('.prd-size-trigger').focus();};
+        menu.append(item);
+      });
+      menu.addEventListener('beforetoggle',e=>{
+        const open=e.newState==='open';
+        sizes.setAttribute('aria-expanded',String(open));
+        if(open){
+          const r=sizes.getBoundingClientRect();
+          menu.style.left=r.left+'px';
+          menu.style.top=(innerHeight-r.bottom>=132?r.bottom+4:r.top-128)+'px';
+        }
+      });
+      menu.addEventListener('toggle',()=>{if(menu.matches(':popover-open'))menu.querySelector('[aria-selected=true]').focus();});
+      menu.onkeydown=e=>{
+        const items=[...menu.children],pos=items.indexOf(document.activeElement);
+        if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();items[(pos+(e.key==='ArrowDown'?1:2))%3].focus();}
+      };
+      controls.append(prev,current,next,sizes,menu);footer.append(controls);
     }
     draw();
     return draw;

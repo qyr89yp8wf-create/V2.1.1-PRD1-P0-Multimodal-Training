@@ -1,0 +1,11 @@
+/* Shared prototype text actions and pagination */
+a:hover, button:hover, [role="button"]:hover, a:hover *, button:hover *, [role="button"]:hover * {text-decoration:none!important}
+.prd-page-controls .prd-size-trigger {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;height:28px;color:#344054;background:#f5f6f9;border:1px solid transparent;border-radius:8px}
+.prd-size-trigger::after {content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+.prd-page-controls .prd-size-trigger[aria-expanded=true]{background:white;border-color:#485df6;box-shadow:0 0 0 3px #485df629}
+.prd-size-trigger[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.prd-size-menu:popover-open{display:grid}
+.prd-size-menu{position:fixed;inset:auto;margin:0;padding:4px;border:1px solid #eee;border-radius:8px;background:white;box-shadow:0 4px 14px #0002;min-width:98px}
+.prd-page-controls .prd-size-menu button{width:100%;height:40px;border:0;background:white;color:#333;font:inherit;cursor:pointer}
+.prd-page-controls .prd-size-menu button:hover,.prd-page-controls .prd-size-menu button[aria-selected=true]{background:#f0f1f5}
+.prd-page-controls .prd-size-menu button[aria-selected=true]{color:#465cff}
