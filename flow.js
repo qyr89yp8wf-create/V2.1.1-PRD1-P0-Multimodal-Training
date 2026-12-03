@@ -209,6 +209,20 @@
       if(dest){const a=document.createElement('a');a.href=dest;a.textContent=span.textContent;span.replaceWith(a);}
     });
   }
+  function checkDatasetName(input,required){
+    const value=input.value.trim();
+    let message='';
+    if(!value && required)message='请输入数据集名称';
+    else if(value && !/^[\p{L}\p{N}]/u.test(value))message='仅支持中文、数字或字母开头';
+    else if(value && !/^[\p{L}\p{N}_.-]+$/u.test(value))message='名称仅支持中文、字母、数字及 -、_、.';
+    else if(value && value.length<2 && required)message='请输入 2–50 个字符';
+    const host=input.closest('.bc-field');
+    const error=host.querySelector('.prd-name-error');
+    error.textContent=message;error.hidden=!message;
+    host.classList.toggle('prd-invalid-name',Boolean(message));
+    input.setAttribute('aria-invalid',String(Boolean(message)));
+    return !message;
+  }
   function setupUpload() {
     const block=document.querySelector('.bc-upload');
     const zone=block.querySelector('.bc-dropzone');
@@ -229,6 +243,12 @@
     function add(picked){if(!vision&&picked.length>10){notify('单次最多上传10个文件');return;}for(const f of picked)files=[...files.filter(x=>x.name!==f.name),f];validate();}
     for (const [label,max,selector] of [['数据集名称',50,'.bc-input__suffix'],['数据集描述',200,'.bc-textarea__count']]){
       const el=field(label);el.maxLength=max;
+      if(label==='数据集名称'){
+        const error=document.createElement('div');error.className='prd-name-error';error.id='dataset-name-error';error.hidden=true;error.setAttribute('aria-live','polite');
+        el.closest('.bc-input').after(error);el.setAttribute('aria-errormessage',error.id);
+        el.addEventListener('input',()=>checkDatasetName(el,false));
+        el.addEventListener('blur',()=>checkDatasetName(el,true));
+      }
       const update=()=>{el.parentElement.querySelector(selector).textContent=el.value.length+'/'+max;};
       el.addEventListener('input',update);update();
     }
@@ -393,7 +413,7 @@
   }
   async function importDataset() {
     const settings=values(), name=settings['数据集名称'].trim();
-    if(!/^[\p{L}\p{N}][\p{L}\p{N}_.-]{1,49}$/u.test(name)){notify('请填写符合提示的数据集名称。');field('数据集名称').focus();return;}
+    if(!checkDatasetName(field('数据集名称'),true)){field('数据集名称').focus();return;}
     if(!outcome)return;
     const id=formRecord()?.id||'DS-'+Date.now();
     if(files.length){settings['上传文件']=files.map(f=>f.name).join('、');settings['文件大小']=Math.ceil(files.reduce((sum,f)=>sum+f.size,0)/1024)+' KB';}
