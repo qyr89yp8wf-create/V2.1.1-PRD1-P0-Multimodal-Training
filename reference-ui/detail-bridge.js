@@ -57,7 +57,7 @@
     ctx.onChange(isTrain ? !!db['training-tasks'][0].syncedModelId :
     db.datasets.find(d=>d.id===row.id)?.status==='published');
   };
-  let requested = false, opened = false;
+  let requested = false, opened = false, loadingFinished = false;
   const observer = new MutationObserver(() => {
     if (!isTrain && !requested) {
       const first = document.querySelector('tbody tr[data-row-key]');
@@ -69,6 +69,7 @@
     if (document.querySelector('.ant-drawer-open')) {
       opened=true;
       window.frameElement.style.visibility='visible';
+      if (!loadingFinished) { loadingFinished=true;ctx.ready?.(); }
     } else if (opened) {
       observer.disconnect();
       ctx.close();

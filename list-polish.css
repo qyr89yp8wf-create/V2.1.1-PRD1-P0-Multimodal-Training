@@ -74,3 +74,6 @@ html[data-bc-layout] .ant-table .ant-table-tbody > tr:not(.ant-table-measure-row
   padding-inline:8px;
   text-align:center;
 }
+
+.prd-detail-loading{position:fixed;right:0;top:0;bottom:0;z-index:9998;width:min(600px,100vw);box-sizing:border-box;display:flex;align-items:flex-start;gap:16px;padding:24px;background:var(--bc-color-bg-surface);box-shadow:var(--bc-shadow-md);font:var(--bc-text-body-14)}
+.prd-detail-loading [role=status]{flex:1}
