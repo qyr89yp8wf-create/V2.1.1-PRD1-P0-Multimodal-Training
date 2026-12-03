@@ -263,6 +263,8 @@
         cell.check.textContent=state.check===null?'待校验':state.check+'%';
       }
       function render(busy){
+        list.hidden=!files.length;
+        if(list.hidden){list.replaceChildren();return;}
         const table=document.createElement('table');table.className='prd-upload-table';
         table.setAttribute('aria-label','上传文件');
         const header=table.createTHead().insertRow();
@@ -270,7 +272,6 @@
           const th=document.createElement('th');th.textContent=title;header.append(th);
         }
         const body=table.createTBody();list.replaceChildren(table);
-        if(!files.length){const empty=body.insertRow().insertCell();empty.colSpan=6;empty.className='prd-upload-empty';empty.textContent='暂无文件';}
         for(const f of files){
           const row=body.insertRow();
           const name=Object.assign(document.createElement('span'),{textContent:f.name});
