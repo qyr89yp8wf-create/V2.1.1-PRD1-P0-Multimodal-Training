@@ -82,7 +82,7 @@ body>.vpa-panel{position:fixed;top:52px;right:12px;width:min(380px,calc(100vw - 
 .bc-app[data-sidebar="collapsed"] .bc-sidebar__brand img,.bc-app[data-sidebar="collapsed"] .bc-nav-item span:not(.bc-avatar),.bc-app[data-sidebar="collapsed"] .bc-nav-group,.bc-app[data-sidebar="collapsed"] .bc-avatar~svg{display:none}
 .bc-app[data-sidebar="collapsed"] .bc-nav-item{justify-content:center;padding-inline:0}
 .bc-app[data-sidebar="collapsed"] .bc-sidebar__nav{gap:6px}
-.bc-page-body form .bc-field:has(.bc-textarea),.bc-page-body form .bc-field:has(input[maxlength]){max-width:600px}
+
 .bc-textarea{position:relative;display:block;padding:0;border-radius:6px}
 .bc-textarea>textarea{display:block;width:100%;box-sizing:border-box;min-height:76px;padding:9px 14px 25px;resize:vertical}
 .bc-textarea__count{position:absolute;right:15px;bottom:6px;pointer-events:none}
