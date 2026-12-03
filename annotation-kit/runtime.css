@@ -36,7 +36,7 @@
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 12px 32px rgb(15 23 42 / 16%);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-family: var(--bc-font-sans, system-ui), sans-serif;
 }
 
 .vpa-toolbar button {
@@ -79,7 +79,7 @@
   background: #f0efef;
   box-shadow: 0 18px 54px rgb(15 23 42 / 20%);
   color: #1f2937;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-family: var(--bc-font-sans, system-ui), sans-serif;
 }
 
 .vpa-popup-header {
@@ -175,7 +175,7 @@
   border-radius: 3px;
   background: #e9edf3;
   color: #334155;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--bc-font-mono, ui-monospace), monospace;
   font-size: 12px;
 }
 
@@ -189,7 +189,7 @@
   border-radius: 4px;
   background: #fff;
   color: #334155;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--bc-font-mono, ui-monospace), monospace;
   font-size: 12px;
   line-height: 1.55;
   white-space: pre;
@@ -297,7 +297,7 @@
   background: #172033;
   color: #fff;
   box-shadow: 0 12px 28px rgb(15 23 42 / 18%);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-family: var(--bc-font-sans, system-ui), sans-serif;
   font-size: 13px;
   font-weight: 750;
   pointer-events: none;

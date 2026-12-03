@@ -43,7 +43,7 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-selected-datasets th:first-child{width:38%;border-radius:8px 0 0 0}
 .prd-selected-datasets th:last-child{border-radius:0 8px 0 0}
 .prd-selected-datasets :is(th,td):nth-child(2){text-align:right}
-.prd-selected-datasets button{appearance:none;background:none;border:0;padding:4px;color:#d93343;font:inherit;cursor:pointer}
+.prd-selection .prd-selected-datasets button,.prd-upload-table td button{appearance:none;background:none;border:0;padding:4px;color:var(--bc-color-text-danger);font:var(--bc-text-body-13);white-space:nowrap;cursor:pointer}
 
 /* Selected training inputs use the upload example's bordered file rows. */
 .prd-selection{min-width:0;width:100%;box-sizing:border-box;overflow-x:auto}
@@ -62,7 +62,7 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-selection .prd-selected-datasets th:nth-child(3){width:27%}
 .prd-selection .prd-selected-datasets th:nth-child(4){width:17%}
 .prd-selection .prd-selected-datasets :is(th,td):last-child{text-align:right}
-.prd-selection .prd-selected-datasets button{color:var(--bc-color-text-danger)}
+
 
 .prd-files:not(:empty){border-color:var(--bc-color-border-subtle);overflow-x:auto;border-radius:var(--bc-radius-lg)}
 .prd-upload-table{width:100%;min-width:630px;table-layout:fixed;border-collapse:collapse;font:var(--bc-text-body-13);text-align:left}
@@ -76,9 +76,15 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-upload-table td:first-child>span,.prd-upload-table .prd-upload-error{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prd-upload-table .prd-upload-error{color:var(--bc-color-text-danger);cursor:help}
 .prd-upload-table .prd-error-tooltip{white-space:normal}
-.prd-upload-table td button{background:none;border:0;cursor:pointer;font:inherit;font-size:18px}
+
 .prd-upload-table .prd-upload-empty{text-align:center;color:var(--bc-color-text-secondary);height:64px}
 
 .prd-invalid-name .bc-input,.prd-invalid-name .bc-input:focus-within{border-color:#ff4d4f;box-shadow:none}
 .prd-invalid-name .bc-field__help{display:none}
 .prd-name-error{color:#ff4d4f;font:var(--bc-text-body-13)}
+
+.prd-result-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--bc-radius-full);font:var(--bc-text-label-12);white-space:nowrap}
+.prd-result-tag.is-pass{color:var(--bc-color-status-success-text);background:var(--bc-color-status-success-bg)}
+.prd-result-tag.is-fail{color:var(--bc-color-status-danger-text);background:var(--bc-color-status-danger-bg)}
+.prd-upload-table td .prd-result-info{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;color:var(--bc-color-text-secondary);font:var(--bc-text-body-14);cursor:help}
+.prd-result-info:focus-visible{outline:2px solid var(--bc-color-border-accent);border-radius:50%}

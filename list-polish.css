@@ -13,3 +13,64 @@ a:hover, button:hover, [role="button"]:hover, a:hover *, button:hover *, [role="
 .ant-pagination .ant-select-single.ant-pagination-options-size-changer .ant-select-selector {border-radius:8px;padding-inline-start:12px;padding-inline-end:24px}
 .ant-pagination .ant-pagination-options-size-changer .ant-select-arrow {inset-inline-end:9px}
 .ant-pagination .ant-pagination-options-size-changer .ant-select-selection-item {padding-inline-end:0}
+/* PRD1 shared visual roles. Values resolve through Bootcamp Original. */
+:root {
+  --prd-rule: 1px solid var(--bc-color-border-subtle);
+  --prd-table-head: 40px;
+  --prd-table-row: 56px;
+  --prd-compact-head: 36px;
+  --prd-compact-row: 44px;
+}
+.prd-reference-list .bc-table th,
+.prd-data-picker table th,
+html[data-bc-layout="list"] main .ant-table .ant-table-thead > tr > th {
+  font: var(--bc-text-label-13);
+  color: var(--bc-color-text-strong);
+  background-color: var(--bc-color-bg-subtle);
+  height: var(--prd-table-head);
+  border-bottom: var(--prd-rule);
+}
+.prd-reference-list .bc-table td,
+.prd-data-picker table td,
+html[data-bc-layout="list"] main .ant-table .ant-table-tbody > tr:not(.ant-table-measure-row,.ant-table-placeholder) > td {
+  font: var(--bc-text-body-13);
+  height: var(--prd-table-row);
+  border-bottom: var(--prd-rule);
+}
+.prd-selection .prd-selected-datasets :is(th,td), .prd-upload-table :is(th,td) {
+  padding-inline: var(--bc-space-12);
+  height: var(--prd-compact-row);
+}
+.prd-selection .prd-selected-datasets th,.prd-upload-table th {
+  height: var(--prd-compact-head);
+  color: var(--bc-color-text-strong);
+  background: var(--bc-color-bg-subtle);
+  font: var(--bc-text-label-13);
+}
+.prd-advanced-toggle,.prd-advanced-toggle:hover,
+.vd-tabs button[aria-selected="true"] {color:var(--bc-color-text-accent)}
+.vd-tabs button[aria-selected="true"] {border-bottom-color:var(--bc-color-border-accent)}
+.vd-preview {color:var(--bc-color-text-primary);font:var(--bc-text-body-13)}
+.vd-tabs {border-bottom:var(--prd-rule)}
+.vd-tabs button {font:var(--bc-text-label-13)}
+.prd-invalid-name .bc-input,.prd-invalid-name .bc-input:focus-within {border-color:var(--bc-color-border-danger)}
+.prd-name-error {color:var(--bc-color-text-danger)}
+.prd-data-picker tr.is-unavailable :is(td,strong,small) {color:var(--bc-color-text-disabled)}
+.prd-page-controls .prd-size-trigger {gap:var(--bc-space-8);color:var(--bc-color-text-primary);background-color:var(--bc-color-bg-muted)}
+.prd-page-controls .prd-size-trigger[aria-expanded=true] {border-color:var(--bc-color-border-accent);box-shadow:var(--bc-focus-accent)}
+.prd-page-controls .prd-size-menu button[aria-selected=true] {color:var(--bc-color-text-accent)}
+
+/* The embedded screens ship a separate token snapshot. Use the same row rule in both renderers. */
+:root {--prd-rule:1px solid var(--bc-o-line-2,#ebecf0)}
+html[data-bc-layout] .ant-table .ant-table-thead > tr > th,
+html[data-bc-layout] .ant-table .ant-table-tbody > tr:not(.ant-table-measure-row,.ant-table-placeholder) > td {border-bottom:var(--prd-rule) !important}
+.prd-data-picker table td {padding-block:var(--bc-space-4)}
+.ant-drawer .ant-drawer-content,.ant-drawer .ant-drawer-section {color:var(--bc-color-text-primary)}
+
+/* Center the action heading and control on the same column axis. */
+.prd-selection .prd-selected-datasets :is(th,td):last-child,
+.prd-upload-table :is(th,td):last-child {
+  width:72px;
+  padding-inline:8px;
+  text-align:center;
+}

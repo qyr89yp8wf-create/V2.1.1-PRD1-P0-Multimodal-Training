@@ -275,7 +275,7 @@
       zone.querySelector('.bc-dropzone__title').textContent=vision?'点击或将 ZIP 文件拖到此处':'点击或将文件拖到此处';
       const hint=zone.querySelector('.bc-dropzone__hint');
       hint.style.whiteSpace=note.style.whiteSpace='pre-line';
-      hint.textContent=vision?zipLimitHint:'支持 .jsonl 格式，单个文件 ≤200MB\n单次最多上传10个文件';
+      hint.textContent=vision?zipLimitHint.replace('，合计','\n合计').replace(/。$/,''):'支持 .jsonl 格式，单个文件 ≤200MB\n单次最多上传10个文件';
       link.href=vision?'sample/xtuner-vlm.zip':'sample/text-template.jsonl';
       link.download=vision?'数据模板.zip':'数据模板.jsonl';link.textContent='下载模板';
       note.textContent=vision?'ZIP 包含 train.jsonl 和 images/，内有 10 条单图 SFT 样本。':'模板包含SFT普通回答示例以及带思考过程的回答示例。\nRL数据集格式需适配任务环境代码，可在任务环境运行成功后下载示例数据做参考。';
@@ -316,35 +316,40 @@
           const row=body.insertRow();
           const name=Object.assign(document.createElement('span'),{textContent:f.name});
           name.title=f.name;
-          const status=Object.assign(document.createElement('span'),{textContent:states.get(f).done?'通过':'—'});
+          const status=document.createElement('span');
+          status.textContent=states.get(f).done?'校验通过':'—';
+          if(states.get(f).done)status.className='prd-result-tag is-pass';
           if(errors.has(f)){
             const issues=errors.get(f);
-            status.className='prd-upload-error';
-            status.tabIndex=0;
-            status.textContent=issues.length+' 项错误 · '+issues.join('；');
+            status.className='prd-result-tag is-fail';
+            status.textContent='校验不通过';
+            const info=document.createElement('button');
+            info.type='button';info.className='prd-result-info';info.textContent='ⓘ';
+            info.setAttribute('aria-label','查看校验失败原因');
+            status.append(info);
             const tip=document.createElement('div');
             tip.className='prd-error-tooltip';tip.popover='manual';tip.setAttribute('role','tooltip');
             tip.id='upload-issues-'+files.indexOf(f);
-            status.setAttribute('aria-describedby',tip.id);
+            info.setAttribute('aria-describedby',tip.id);
             const title=document.createElement('strong');title.textContent='校验未通过 · '+issues.length+' 项错误';
             const details=document.createElement('ol');
             for(const issue of issues){const li=document.createElement('li');li.textContent=issue;details.append(li);}
             tip.append(title,details);status.append(tip);
             let timer;
             const close=()=>{clearTimeout(timer);tip.hidePopover();};
-            const leave=()=>{timer=setTimeout(()=>{if(!tip.matches(':hover')&&!status.matches(':hover,:focus'))close();},150);};
+            const leave=()=>{timer=setTimeout(()=>{if(!tip.matches(':hover')&&!info.matches(':hover,:focus'))close();},150);};
             function open(){
               clearTimeout(timer);tip.showPopover();
-              const r=status.getBoundingClientRect();
+              const r=info.getBoundingClientRect();
               tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';
               tip.style.top=(innerHeight-r.bottom>=tip.offsetHeight+8?r.bottom+5:Math.max(8,r.top-tip.offsetHeight-5))+'px';
             }
-            status.onmouseenter=status.onfocus=open;status.onmouseleave=status.onblur=leave;
+            info.onclick=info.onmouseenter=info.onfocus=open;info.onmouseleave=info.onblur=leave;
             tip.onmouseenter=()=>clearTimeout(timer);tip.onmouseleave=leave;
-            status.onkeydown=e=>{if(e.key==='Escape')close();};
+            info.onkeydown=e=>{if(e.key==='Escape')close();};
           }
           const size=Object.assign(document.createElement('span'),{textContent:f.size<1048576?Math.ceil(f.size/1024)+' KB':(f.size/1048576).toFixed(1)+' MB'});
-          const remove=Object.assign(document.createElement('button'),{type:'button',textContent:'×'});
+          const remove=Object.assign(document.createElement('button'),{type:'button',textContent:'移除'});
           remove.setAttribute('aria-label','移除 '+f.name);
           remove.addEventListener('click',()=>{files=files.filter(x=>x!==f);validate();});
           row.insertCell().append(name);row.insertCell().append(size);
@@ -497,7 +502,7 @@
         for(const row of selected){
           const tr=body.insertRow();
           for(const value of [row.name+(row.version?' / '+row.version:''),Number(row.count).toLocaleString('en-US'),row.time||'—',row.samplingRule||'—'])tr.insertCell().textContent=value;
-          const remove=document.createElement('button');remove.type='button';remove.textContent='删除';
+          const remove=document.createElement('button');remove.type='button';remove.textContent='移除';
           remove.setAttribute('aria-label','从'+label+'移除'+row.name);
           remove.onclick=()=>{
             const kept=selected.filter(r=>r.id!==row.id);
