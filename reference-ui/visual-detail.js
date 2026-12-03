@@ -116,7 +116,7 @@
        const bytes=await pack.items.get('train.jsonl')();
        download(new Blob([bytes],{type:'application/x-ndjson'}),'train.jsonl');
      };
-     const paths=[...new Set(pack.lines.map(line=>'images/'+JSON.parse(line).image))]
+     const paths=[...new Set(pack.lines.map(line=>{const r=JSON.parse(line);const parts=r.messages?.[0]?.content;return Array.isArray(parts)?parts.find(p=>p.type==='image_url')?.image_url?.url:'images/'+r.image;}))]
        .filter(path=>pack.items.has(path));
      pictureCount.textContent='images/ · 预览 '+Math.min(limit,paths.length)+' / '+paths.length+' 张';
      directory.replaceChildren();

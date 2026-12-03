@@ -151,7 +151,7 @@
   function templateDrawer(){
     const dlg=document.createElement('dialog');dlg.className='prd-template-drawer';
     const example={messages:[{role:'user',content:'计算 12×13'},{role:'assistant',content:'答案是 156。'}]};
-    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。</li>'+(vision?'<li>每条样本使用一张图片，可围绕同一张图进行一轮或多轮问答。</li><li>图片放在 images/，image 填相对该目录的路径，问题开头加 &lt;image&gt;。</li>':'')+'<li>下载包包含 '+(vision?10:3)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>messages</td><td>是</td><td>对话数组，role 标识 user 或 assistant，content 填写该轮文本。</td></tr>'+(vision?'<tr><td>image</td><td>是</td><td>相对于 images/ 的路径，如 chart.png。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
+    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。</li>'+(vision?'<li>每条样本使用一张图片，可围绕同一张图进行一轮或多轮问答。</li><li>首轮 user.content 使用数组：image_url.url 填包内路径（如 images/chart.png），text 以 &lt;IMG_CONTEXT&gt; 引用图片。后续问答沿用同一张图。</li>':'')+'<li>下载包包含 '+(vision?10:3)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>messages</td><td>是</td><td>对话数组，role 标识 user 或 assistant；'+(vision?'图文首轮 content 包含图片块和文本块，其余轮次填写文本。':'content 填写该轮文本。')+'</td></tr>'+(vision?'<tr><td>image_url.url</td><td>是</td><td>从 ZIP 根目录定位图片，如 images/chart.png。</td></tr><tr><td>image_url.image_wh</td><td>选填</td><td>原图像素尺寸 [宽, 高]，填写时须与图片一致。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
     dlg.querySelector('[data-file-tree]').textContent=vision?'数据模板.zip\n├── train.jsonl\n└── images/\n    └── chart.png 等图片':'数据模板.zip\n└── train.jsonl';
     const sampleCode=dlg.querySelector('[data-conversation]');
     sampleCode.textContent=vision?'正在读取模板样本…':JSON.stringify(example,null,2);
@@ -159,7 +159,7 @@
       if(!response.ok)throw Error('模板读取失败');
       const entries=await zipEntries(await response.blob());
       const line=new TextDecoder().decode(await entries.get('train.jsonl')()).split(/\r?\n/).find(text=>text.trim());
-      sampleCode.textContent=line;
+      sampleCode.textContent=JSON.stringify(JSON.parse(line),null,2);
     }).catch(()=>{sampleCode.textContent='模板样本读取失败，请下载 ZIP 查看。';});
     dlg.querySelector('button').onclick=()=>dlg.close();
     let startedOnBackdrop = false;
@@ -264,18 +264,26 @@
           if(vision&&![...entries.keys()].some(name=>name.startsWith('images/')))throw Error('根目录缺少 images/ 图片文件');
           const text=new TextDecoder('utf-8',{fatal:true}).decode(await entries.get('train.jsonl')());
           let fileCount=0;
-          const checkedImages=new Set();
+          const checkedImages=new Map();
           for(const [i,line] of text.split(/\r?\n/).entries()){
             if(!line.trim())continue;
             try{
               const r=JSON.parse(line);
               // Accept earlier prototype templates alongside the platform message format.
               const messages=r.messages??r.conversations?.map(m=>({role:({human:'user',gpt:'assistant'})[m.from],content:m.value}));
-              if(!Array.isArray(messages)||messages[0]?.role!=='user'||!messages.every(m=>['user','assistant'].includes(m?.role)&&typeof m.content==='string'&&m.content.trim()))throw Error('messages 须从 user 提问开始，每轮须填写 role 和 content');
+              if(!Array.isArray(messages)||messages[0]?.role!=='user'||!messages.every(m=>['user','assistant'].includes(m?.role)&&(typeof m.content==='string'&&m.content.trim() || vision&&m===messages[0]&&Array.isArray(m.content))))throw Error('messages 须从 user 提问开始，每轮须填写 role 和 content');
               if(purpose()[0]==='模型训练'&&!messages.some(m=>m.role==='assistant'))throw Error('缺少 assistant 目标回答');
               if(vision){
-                if(typeof r.image!=='string'||!messages[0].content.includes('<image>'))throw Error('缺少 image 或图片占位符');
-                const ref='images/'+r.image;if(!entries.has(ref))throw Error('找不到 '+ref);
+                const first=messages[0].content;
+                const parts=Array.isArray(first)?first:null;
+                const media=parts?.filter(p=>p?.type==='image_url');
+                const texts=parts?.filter(p=>p?.type==='text');
+                if(parts && (media.length!==1 || !texts.length || parts.length!==media.length+texts.length || !texts.every(p=>typeof p.text==='string') || !texts.some(p=>p.text.includes('<IMG_CONTEXT>'))))throw Error('首轮 content 须包含一个 image_url 和带 <IMG_CONTEXT> 的文本块');
+                if(!parts && !(typeof r.image==='string'&&first.includes('<image>')))throw Error('首轮 content 须包含图片块和文本块');
+                const info=parts?media[0].image_url:{url:'images/'+r.image};
+                const ref=info?.url;
+                if(typeof ref!=='string'||!ref.startsWith('images/')||!entries.has(ref))throw Error('找不到包内图片 '+(ref||''));
+
                 if(!checkedImages.has(ref)){
                   const bytes=await entries.get(ref)();
                   const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
@@ -283,10 +291,11 @@
                   if(!((jpeg&&/\.jpe?g$/i.test(ref))||(png&&/\.png$/i.test(ref))))throw Error('请使用编码与扩展名一致的 JPEG 或 PNG 图片：'+ref);
                   const bitmap=await createImageBitmap(new Blob([bytes])).catch(()=>null);
                   if(!bitmap)throw Error('图片无法解码 '+ref);
-                  bitmap.close();checkedImages.add(ref);
+                  checkedImages.set(ref,[bitmap.width,bitmap.height]);bitmap.close();
                 }
+                if(info.image_wh!==undefined && (!Array.isArray(info.image_wh)||info.image_wh.length!==2||!checkedImages.get(ref).every((n,j)=>n===info.image_wh[j])))throw Error('image_wh 须与图片实际宽、高一致：'+ref);
               }
-              sample ||= {messages:messages.slice(0,4).map(m=>({role:m.role,content:m.content.slice(0,500)})),images:vision?[r.image]:[]};
+              sample ||= {messages:messages.slice(0,4)};
               fileCount++;
             }catch(e){throw Error('train.jsonl 第 '+(i+1)+' 行 · '+e.message);}
           }
