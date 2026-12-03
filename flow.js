@@ -434,6 +434,9 @@
     const ratio=field('拆分比例');
     ratio.type='number';ratio.min=1;ratio.max=50;ratio.step=1;
     ratio.value=old['拆分比例']||old['验证比例（%）']||'5';
+    const capRatio=()=>{if(ratio.valueAsNumber>50)ratio.value='50';};
+    capRatio();
+    ratio.addEventListener('input',capRatio);
     ratio.closest('.bc-field').classList.add('prd-ratio');
     const models=()=>PRDModels.preset;
     const candidates=()=>allRows(false).filter(r=>r.state==='已发布');
