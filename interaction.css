@@ -27,3 +27,7 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-data-picker footer .prd-picked-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-height:70px;overflow:auto}.prd-data-picker footer .prd-picked-summary span{margin:0}.prd-picked-chip{padding:2px 7px;border:1px solid #e3e7ef;border-radius:4px;color:#344157}
 .prd-picker-tabs [data-tip]{position:relative}.prd-picker-tabs [data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;z-index:3;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#273046;color:white;padding:4px 9px;border-radius:5px;font-size:12px}
 .prd-data-picker footer .bc-btn--primary:not(:disabled){background:#465be6;color:white}
+
+/* Bring the first section closer to the creation-page title. */
+.bc-page-body > form > div:first-child:has(> h1) { margin-bottom: -16px; }
+.bc-page-body > form > div:first-child > h1 { margin-bottom: 0 !important; }
