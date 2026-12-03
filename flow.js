@@ -237,6 +237,14 @@
     const types=[...document.querySelectorAll('[aria-label="训练类型"] [role="radio"]')];
     types.slice(1).forEach(el=>{el.disabled=true;el.title='本期暂未开放';});
     selectMode(); validate();
+    if(new URLSearchParams(location.search).get('example')==='upload-errors'){
+      options[1].click();
+      fetch('sample/invalid-chart.zip').then(async response=>{
+        if(!response.ok)throw Error();
+        const file=new File([await response.blob()],'图文数据校验示例.zip');
+        if(!files.length && vision)add([file]);
+      }).catch(()=>notify('示例文件读取失败，请刷新重试。'));
+    }
     async function validate(){
       const run=++revision;outcome=null;submit.disabled=true;
       const errors=new Map();let count=0,sample=null;
@@ -245,8 +253,33 @@
         for(const f of files){
           const row=document.createElement('div');row.className='prd-file-row';
           const name=Object.assign(document.createElement('span'),{textContent:f.name});
-          const status=Object.assign(document.createElement('span'),{textContent:busy?'校验中':errors.get(f)||'已上传'});
-          if(errors.has(f))status.className='prd-upload-error';
+          const status=Object.assign(document.createElement('span'),{textContent:busy?'校验中':'已上传'});
+          if(errors.has(f)){
+            const issues=errors.get(f);
+            status.className='prd-upload-error';
+            status.tabIndex=0;
+            status.textContent=issues.length+' 项错误 · '+issues.join('；');
+            const tip=document.createElement('div');
+            tip.className='prd-error-tooltip';tip.popover='manual';tip.setAttribute('role','tooltip');
+            tip.id='upload-issues-'+files.indexOf(f);
+            status.setAttribute('aria-describedby',tip.id);
+            const title=document.createElement('strong');title.textContent='校验未通过 · '+issues.length+' 项错误';
+            const details=document.createElement('ol');
+            for(const issue of issues){const li=document.createElement('li');li.textContent=issue;details.append(li);}
+            tip.append(title,details);row.append(tip);
+            let timer;
+            const close=()=>{clearTimeout(timer);tip.hidePopover();};
+            const leave=()=>{timer=setTimeout(()=>{if(!tip.matches(':hover')&&!status.matches(':hover,:focus'))close();},150);};
+            function open(){
+              clearTimeout(timer);tip.showPopover();
+              const r=status.getBoundingClientRect();
+              tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';
+              tip.style.top=(innerHeight-r.bottom>=tip.offsetHeight+8?r.bottom+5:Math.max(8,r.top-tip.offsetHeight-5))+'px';
+            }
+            status.onmouseenter=status.onfocus=open;status.onmouseleave=status.onblur=leave;
+            tip.onmouseenter=()=>clearTimeout(timer);tip.onmouseleave=leave;
+            status.onkeydown=e=>{if(e.key==='Escape')close();};
+          }
           const size=Object.assign(document.createElement('span'),{textContent:f.size<1048576?Math.ceil(f.size/1024)+' KB':(f.size/1048576).toFixed(1)+' MB'});
           const remove=Object.assign(document.createElement('button'),{type:'button',textContent:'×'});
           remove.setAttribute('aria-label','移除 '+f.name);
@@ -257,6 +290,7 @@
       }
       render(true);
       for(const f of files){
+        const issues=[];
         try{
           if(!/\.zip$/i.test(f.name))throw Error('请选择 ZIP 压缩包');
           const entries=await zipEntries(f);
@@ -297,11 +331,12 @@
               }
               sample ||= {messages:messages.slice(0,4)};
               fileCount++;
-            }catch(e){throw Error('train.jsonl 第 '+(i+1)+' 行 · '+e.message);}
+            }catch(e){issues.push('train.jsonl 第 '+(i+1)+' 行 · '+e.message);}
           }
-          if(!fileCount)throw Error('样本清单为空');
+          if(!fileCount&&!issues.length)throw Error('样本清单为空');
           count+=fileCount;
-        }catch(e){errors.set(f,e instanceof RangeError?'ZIP 文件损坏':e.message);}
+        }catch(e){issues.push(e instanceof RangeError?'ZIP 文件损坏':e.message);}
+        if(issues.length)errors.set(f,issues);
       }
       if(run!==revision)return;
       render(false);
