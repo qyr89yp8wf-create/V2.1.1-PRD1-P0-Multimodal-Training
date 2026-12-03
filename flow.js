@@ -381,15 +381,27 @@
       const selectedTable=document.createElement('table');
       selectedTable.className='prd-selected-datasets';
       selectedTable.setAttribute('aria-label',label+'已选数据集');
+      const selection=document.createElement('div');
+      selection.className='bc-upload__files prd-selection';
+      if(!isModel)selection.append(selectedTable);
       function reflect(){
-        trigger.textContent=isModel&&input.value?buttonText+' · '+input.value:buttonText;
-        if(isModel)return;
+        trigger.textContent=buttonText;
+        if(isModel){
+          const name=input.value;
+          if(!name){selection.before(trigger);selection.replaceChildren();selection.hidden=true;return;}
+          const item=document.createElement('div');item.className='bc-file-row prd-selected-model';
+          const logo=document.createElement('img');logo.src='assets/model-picker-logo.svg';logo.alt='';
+          const title=document.createElement('span');title.className='prd-selection-name';title.textContent=name;title.title=name;
+          trigger.textContent='重选模型';
+          item.append(logo,title,trigger);selection.replaceChildren(item);selection.hidden=false;
+          return;
+        }
         selectedTable.replaceChildren();
         const rows=records();
         const ids=id.value.split(',').filter(Boolean);
         const chosen=ids.length?ids.map(key=>rows.find(r=>String(r.id)===key)):input.value.split('、').map(name=>rows.find(r=>r.name===name));
         const selected=chosen.filter(Boolean);
-        selectedTable.hidden=!selected.length;
+        selection.hidden=selectedTable.hidden=!selected.length;
         if(!selected.length)return;
         const header=selectedTable.createTHead().insertRow();
         for(const title of ['名称/版本','样本量','更新时间','采样规则','操作']){
@@ -409,7 +421,7 @@
           tr.insertCell().append(remove);
         }
       }
-      selectElement.closest('.bc-input').replaceWith(trigger,input,id);if(!isModel)trigger.after(selectedTable);reflect();
+      selectElement.closest('.bc-input').replaceWith(trigger,selection,input,id);reflect();
       trigger.onclick=()=>{
         const dialog=document.createElement('dialog');
         dialog.className=isModel?'prd-model-dialog':'prd-model-dialog prd-data-picker';

@@ -44,3 +44,22 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-selected-datasets th:last-child{border-radius:0 8px 0 0}
 .prd-selected-datasets :is(th,td):nth-child(2){text-align:right}
 .prd-selected-datasets button{appearance:none;background:none;border:0;padding:4px;color:#d93343;font:inherit;cursor:pointer}
+
+/* Selected training inputs use the upload example's bordered file rows. */
+.prd-selection{min-width:0;width:100%;box-sizing:border-box;overflow-x:auto}
+.prd-selection[hidden]{display:none}
+.prd-selected-model.bc-file-row{grid-template-columns:24px minmax(0,1fr) auto;height:44px}
+.prd-selected-model img{width:24px;height:24px}
+.prd-selection-name,.prd-selection .prd-selected-datasets td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prd-selection-name{font:var(--bc-text-body-14);font-weight:500}
+.prd-selected-model .prd-picker-trigger{align-self:center}
+.prd-selection .prd-selected-datasets{margin:0;table-layout:fixed;min-width:580px;font:var(--bc-text-body-13)}
+.prd-selection .prd-selected-datasets :is(td,th){box-sizing:border-box;padding:0 12px;height:44px;border-bottom:1px solid var(--bc-color-border-subtle)}
+.prd-selection .prd-selected-datasets th{height:36px;border-radius:0;background:var(--bc-color-bg-muted)}
+.prd-selection .prd-selected-datasets tr:last-child td{border-bottom:0}
+.prd-selection .prd-selected-datasets th:nth-child(1){width:32%}
+.prd-selection .prd-selected-datasets th:nth-child(2){width:13%}
+.prd-selection .prd-selected-datasets th:nth-child(3){width:27%}
+.prd-selection .prd-selected-datasets th:nth-child(4){width:17%}
+.prd-selection .prd-selected-datasets :is(th,td):last-child{text-align:right}
+.prd-selection .prd-selected-datasets button{color:var(--bc-color-text-danger)}
