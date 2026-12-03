@@ -26,8 +26,6 @@
     const alpha=add('alpha','LoRA 缩放（alpha）','number');
     const dropout=add('dropout','LoRA dropout','number');
     add('target','LoRA 目标层预设',null,['语言主干线性层']);
-    const scope=add('scope','配方更新模块','text');scope.readOnly=true;
-    method.closest('.bc-field')?.after(extra.scope.wrap);
     const strategy=add('strategy','图像输入上限',null,['跟随模型处理器','自定义']);
     const pixels=add('pixels','单图最大像素数','number');
     const tiles=add('tiles','单图最大分块数','number');
@@ -42,10 +40,9 @@
     function sync(){
       visible('packed',vision&&pack.checked);
       for(const k of ['rank','alpha','dropout','target'])visible(k,vision&&lora);
-      visible('scope',vision);visible('strategy',vision);
+      visible('strategy',vision);
       visible('pixels',vision&&strategy.value==='自定义'&&base.startsWith('Qwen'));
       visible('tiles',vision&&strategy.value==='自定义'&&base.startsWith('Intern'));
-      scope.value=lora?'语言主干适配器，冻结视觉编码器':'语言主干、视觉编码器及投影层';
       for(const radio of advanced.querySelectorAll('[name="lr-type"]'))radio.checked=radio.value===lr.value;
     }
     function change(){

@@ -363,7 +363,7 @@
     trainingCards('参数更新方法',['SFT / 全量','SFT / LoRA'],formRecord()?.settings?.['训练方式']||'SFT / LoRA');
     trainingCards('训练阶段',['SFT',null],'SFT');
     const old=formRecord()?.settings||{};
-    const modality=trainingCards('模态类型',['文本','图文'],old['图文训练集']?'图文':'文本');
+    const modality=trainingCards('模态类型',['文本','图文'],old['模态类型']|| (old['图文训练集']?'图文':'文本'));
     const validation=trainingCards('验证数据',['从训练集拆分','独立验证集'],old['验证方式']==='独立验证集'?'独立验证集':'从训练集拆分');
     const ratio=field('拆分比例');
     ratio.type='number';ratio.min=1;ratio.max=50;ratio.step=1;
@@ -378,8 +378,38 @@
       const id=Object.assign(document.createElement('input'),{type:'hidden',value:old[label+'ID']||''});
       if(!isModel)id.setAttribute('aria-label',label+'ID');
       const trigger=Object.assign(document.createElement('button'),{type:'button',className:'bc-btn bc-btn--secondary prd-picker-trigger'});
-      const reflect=()=>{trigger.textContent=input.value?buttonText+' · '+input.value:buttonText;};
-      selectElement.closest('.bc-input').replaceWith(trigger,input,id);reflect();
+      const selectedTable=document.createElement('table');
+      selectedTable.className='prd-selected-datasets';
+      selectedTable.setAttribute('aria-label',label+'已选数据集');
+      function reflect(){
+        trigger.textContent=isModel&&input.value?buttonText+' · '+input.value:buttonText;
+        if(isModel)return;
+        selectedTable.replaceChildren();
+        const rows=records();
+        const ids=id.value.split(',').filter(Boolean);
+        const chosen=ids.length?ids.map(key=>rows.find(r=>String(r.id)===key)):input.value.split('、').map(name=>rows.find(r=>r.name===name));
+        const selected=chosen.filter(Boolean);
+        selectedTable.hidden=!selected.length;
+        if(!selected.length)return;
+        const header=selectedTable.createTHead().insertRow();
+        for(const title of ['名称/版本','样本量','更新时间','采样规则','操作']){
+          const th=document.createElement('th');th.textContent=title;header.append(th);
+        }
+        const body=selectedTable.createTBody();
+        for(const row of selected){
+          const tr=body.insertRow();
+          for(const value of [row.name+(row.version?' / '+row.version:''),Number(row.count).toLocaleString('en-US'),row.time||'—',row.samplingRule||'—'])tr.insertCell().textContent=value;
+          const remove=document.createElement('button');remove.type='button';remove.textContent='删除';
+          remove.setAttribute('aria-label','从'+label+'移除'+row.name);
+          remove.onclick=()=>{
+            const kept=selected.filter(r=>r.id!==row.id);
+            id.value=kept.map(r=>r.id).join(',');input.value=kept.map(r=>r.name).join('、');
+            reflect();input.dispatchEvent(new Event('change'));trigger.focus();
+          };
+          tr.insertCell().append(remove);
+        }
+      }
+      selectElement.closest('.bc-input').replaceWith(trigger,input,id);if(!isModel)trigger.after(selectedTable);reflect();
       trigger.onclick=()=>{
         const dialog=document.createElement('dialog');
         dialog.className=isModel?'prd-model-dialog':'prd-model-dialog prd-data-picker';
@@ -394,7 +424,7 @@
         function choose(row){
           input.value=row.name;id.value=row.id||'';reflect();input.dispatchEvent(new Event('change'));dialog.close();
         }
-        const eligible=r=>r.use===(label==='指定验证集'?'评测':'模型训练')&&PRDModels.displayMode(r.mode)===PRDModels.displayMode(modality.value);
+        const eligible=r=>['模型训练','SFT/RL训练','任务环境评测结果'].includes(r.use)&&PRDModels.displayMode(r.mode)===PRDModels.displayMode(modality.value);
         function summarize(){
           selectedLabel.replaceChildren(node('span','已选 '+pending.size));
           for(const r of pending.values())selectedLabel.append(node('span','数据集  '+r.name,'prd-picked-chip'));
@@ -420,7 +450,7 @@
               check.setAttribute('aria-label',r.name);tr.insertCell().append(check);
               tr.insertCell().append(node('strong',r.name),node('small','ID '+key));
               tr.insertCell().textContent=PRDModels.displayMode(r.mode);
-              tr.insertCell().textContent=({模型训练:'SFT 训练',评测:'评测数据集',推理:'推理数据集'})[r.use]||r.use;
+              tr.insertCell().textContent=({模型训练:'SFT/RL训练',评测:'评测数据集',推理:'推理数据集'})[r.use]||r.use;
               tr.insertCell().textContent=Number(r.count).toLocaleString('en-US');
               tr.insertCell().textContent=r.version||'—';tr.insertCell().textContent=String(r.time||'').slice(5,16);
               tr.classList.toggle('is-unavailable',!enabled);
@@ -468,8 +498,8 @@
       return {input,id,fieldHost,reflect};
     }
     const model=picker('基础模型','选择模型',models,true);
-    const train=picker('训练数据','添加数据集',()=>candidates('模型训练'),false,old['图文训练集']||'');
-    const valid=picker('指定验证集','添加数据集',()=>candidates('评测'),false,old['验证方式']==='独立验证集'&&old['验证数据']!=='未选择'?old['验证数据']||'':'');
+    const train=picker('训练数据','添加数据集',candidates,false,old['图文训练集']||'');
+    const valid=picker('指定验证集','添加数据集',candidates,false,old['验证方式']==='独立验证集'&&old['验证数据']!=='未选择'?old['验证数据']||'':'');
     const refreshValidation=()=>{const split=validation.value==='从训练集拆分';ratio.closest('.bc-field').hidden=!split;valid.fieldHost.hidden=split;};
     validation.addEventListener('change',refreshValidation);refreshValidation();
     modality.addEventListener('change',()=>{for(const x of [train,valid]){x.input.value='';x.id.value='';x.reflect();}});
