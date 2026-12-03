@@ -10,13 +10,20 @@
    const items=await parent.PRD.zipEntries(file);
    const manifest=items.get('train.jsonl');
    const lines=manifest?new TextDecoder().decode(await manifest()).split(/\r?\n/).filter(line=>line.trim()):[];
-   return {name:file.name,items,lines};
+   return {name:file.name,file,items,lines};
  }
  async function readPackages(){
-   if(!row.archiveKey&&['DS-512','DS-513'].includes(row.id)){
-     const response=await fetch('../sample/xtuner-vlm.zip');
-     if(!response.ok)throw Error('图文模板读取失败');
-     return [await readPackage(new File([await response.blob()],'数据模板.zip'))];
+   const examples={
+     'DS-512':[['chart-qa-01','科研图表问答-01'],['chart-qa-02','科研图表问答-02']],
+     '206':[['chart-extra','图表问答扩展集']],
+     'DS-513':[['xtuner-vlm','数据模板']]
+   };
+   if(!row.archiveKey&&examples[row.id]){
+     return Promise.all(examples[row.id].map(async ([asset,name])=>{
+       const response=await fetch('../sample/'+asset+'.zip');
+       if(!response.ok)throw Error('数据包读取失败');
+       return readPackage(new File([await response.blob()],name+'.zip',{type:'application/zip'}));
+     }));
    }
    const files=row.archiveKey&&await PreviewStore.access(row.archiveKey);
    if(!files)return [{name:row.settings?.['上传文件']||'已登记文件',items:new Map(),lines:[]}];
@@ -27,11 +34,17 @@
    const groups=await packs;
    for(const g of groups){
      const details=el('details');details.open=true;
-     details.append(el('summary',g.name+' · '+g.items.size+' 个文件'));
-     for(const [path,bytes] of g.items){
-       const line=el('div','','vd-file'),btn=el('button','下载');
-       btn.onclick=async()=>download(new Blob([await bytes()]),path.split('/').pop());
-       line.append(el('span',path),el('small',path==='train.jsonl'?'样本清单':'资源文件'),btn);details.append(line);
+     const summary=el('summary',g.name+' · '+g.items.size+' 个文件');
+     if(g.file){
+       const button=el('button','下载 ZIP');
+       button.type='button';button.setAttribute('aria-label','下载 '+g.name);
+       button.onclick=event=>{event.preventDefault();download(g.file,g.name);};
+       summary.append(button);
+     }
+     details.append(summary);
+     for(const path of g.items.keys()){
+       const line=el('div','','vd-file');
+       line.append(el('span',path),el('small',path==='train.jsonl'?'样本清单':'资源文件'));details.append(line);
      }
      if(!g.items.size)details.append(el('p','重新导入原始 ZIP 可查看包内文件。'));
      host.append(details);
