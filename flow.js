@@ -150,8 +150,8 @@
   }
   function templateDrawer(){
     const dlg=document.createElement('dialog');dlg.className='prd-template-drawer';
-    const example={conversations:[{from:'human',value:'12 加 8 等于多少？'},{from:'gpt',value:'20'}]};
-    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。</li>'+(vision?'<li>图片放在 images/，image 填相对该目录的路径，问题开头加 &lt;image&gt;。</li>':'')+'<li>下载包包含 '+(vision?10:3)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>conversations</td><td>是</td><td>对话数组，from 为 human 或 gpt，value 为该轮文本。</td></tr>'+(vision?'<tr><td>image</td><td>是</td><td>相对于 images/ 的路径，如 chart.png。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
+    const example={messages:[{role:'user',content:'计算 12×13'},{role:'assistant',content:'答案是 156。'}]};
+    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。</li>'+(vision?'<li>每条样本使用一张图片，可围绕同一张图进行一轮或多轮问答。</li><li>图片放在 images/，image 填相对该目录的路径，问题开头加 &lt;image&gt;。</li>':'')+'<li>下载包包含 '+(vision?10:3)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>messages</td><td>是</td><td>对话数组，role 标识 user 或 assistant，content 填写该轮文本。</td></tr>'+(vision?'<tr><td>image</td><td>是</td><td>相对于 images/ 的路径，如 chart.png。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
     dlg.querySelector('[data-file-tree]').textContent=vision?'数据模板.zip\n├── train.jsonl\n└── images/\n    └── chart.png 等图片':'数据模板.zip\n└── train.jsonl';
     const sampleCode=dlg.querySelector('[data-conversation]');
     sampleCode.textContent=vision?'正在读取模板样本…':JSON.stringify(example,null,2);
@@ -261,6 +261,7 @@
           if(!/\.zip$/i.test(f.name))throw Error('请选择 ZIP 压缩包');
           const entries=await zipEntries(f);
           if(!entries.has('train.jsonl'))throw Error('ZIP 根目录缺少 train.jsonl');
+          if(vision&&![...entries.keys()].some(name=>name.startsWith('images/')))throw Error('根目录缺少 images/ 图片文件');
           const text=new TextDecoder('utf-8',{fatal:true}).decode(await entries.get('train.jsonl')());
           let fileCount=0;
           const checkedImages=new Set();
@@ -268,18 +269,24 @@
             if(!line.trim())continue;
             try{
               const r=JSON.parse(line);
-              if(!Array.isArray(r.conversations)||r.conversations[0]?.from!=='human'||!r.conversations.every(m=>['human','gpt'].includes(m?.from)&&typeof m.value==='string'&&m.value.trim()))throw Error('对话数组须从 human 问题开始，且每轮都有文本');
-              if(purpose()[0]==='模型训练'&&!r.conversations.some(m=>m.from==='gpt'))throw Error('缺少 gpt 目标回答');
+              // Accept earlier prototype templates alongside the platform message format.
+              const messages=r.messages??r.conversations?.map(m=>({role:({human:'user',gpt:'assistant'})[m.from],content:m.value}));
+              if(!Array.isArray(messages)||messages[0]?.role!=='user'||!messages.every(m=>['user','assistant'].includes(m?.role)&&typeof m.content==='string'&&m.content.trim()))throw Error('messages 须从 user 提问开始，每轮须填写 role 和 content');
+              if(purpose()[0]==='模型训练'&&!messages.some(m=>m.role==='assistant'))throw Error('缺少 assistant 目标回答');
               if(vision){
-                if(typeof r.image!=='string'||!r.conversations[0].value.includes('<image>'))throw Error('缺少 image 或图片占位符');
+                if(typeof r.image!=='string'||!messages[0].content.includes('<image>'))throw Error('缺少 image 或图片占位符');
                 const ref='images/'+r.image;if(!entries.has(ref))throw Error('找不到 '+ref);
                 if(!checkedImages.has(ref)){
-                  const bitmap=await createImageBitmap(new Blob([await entries.get(ref)()])).catch(()=>null);
+                  const bytes=await entries.get(ref)();
+                  const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+                  const png=[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
+                  if(!((jpeg&&/\.jpe?g$/i.test(ref))||(png&&/\.png$/i.test(ref))))throw Error('请使用编码与扩展名一致的 JPEG 或 PNG 图片：'+ref);
+                  const bitmap=await createImageBitmap(new Blob([bytes])).catch(()=>null);
                   if(!bitmap)throw Error('图片无法解码 '+ref);
                   bitmap.close();checkedImages.add(ref);
                 }
               }
-              sample ||= {messages:r.conversations.slice(0,4).map(m=>({content:m.value.slice(0,500)})),images:vision?[r.image]:[]};
+              sample ||= {messages:messages.slice(0,4).map(m=>({role:m.role,content:m.content.slice(0,500)})),images:vision?[r.image]:[]};
               fileCount++;
             }catch(e){throw Error('train.jsonl 第 '+(i+1)+' 行 · '+e.message);}
           }
