@@ -158,8 +158,8 @@
   function templateDrawer(){
     const dlg=document.createElement('dialog');dlg.className='prd-template-drawer';
     const example={messages:[{role:'user',content:'计算 12×13'},{role:'assistant',content:'答案是 156。'}]};
-    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。</li>'+(vision?'<li>每条样本使用一张图片，可围绕同一张图进行一轮或多轮问答。</li><li>首轮 user.content 使用数组：image_url.url 填包内路径（如 images/chart.png），text 以 &lt;IMG_CONTEXT&gt; 引用图片。后续问答沿用同一张图。</li>':'')+'<li>下载包包含 '+(vision?10:3)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>messages</td><td>是</td><td>对话数组，role 标识 user 或 assistant；'+(vision?'图文首轮 content 包含图片块和文本块，其余轮次填写文本。':'content 填写该轮文本。')+'</td></tr>'+(vision?'<tr><td>image_url.url</td><td>是</td><td>从 ZIP 根目录定位图片，如 images/chart.png。</td></tr><tr><td>image_url.image_wh</td><td>选填</td><td>原图像素尺寸 [宽, 高]，填写时须与图片一致。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
-    dlg.querySelector('[data-file-tree]').textContent=vision?'数据模板.zip\n├── train.jsonl\n└── images/\n    └── chart.png 等图片':'数据模板.zip\n└── train.jsonl';
+    dlg.innerHTML='<header><strong>数据集模板说明</strong><button type="button" aria-label="关闭模板说明">×</button></header><h3>数据要求</h3><ol><li>'+(vision?'上传 ZIP，根目录放 UTF-8 编码的 train.jsonl，每行一条样本。':'上传 UTF-8 编码的 .jsonl 文件，每行一条样本。')+'</li>'+(vision?'<li>每条样本使用一张图片，可围绕同一张图进行一轮或多轮问答。</li><li>首轮 user.content 使用数组：image_url.url 填包内路径（如 images/chart.png），text 以 &lt;IMG_CONTEXT&gt; 引用图片。后续问答沿用同一张图。</li>':'')+'<li>模板包含 '+(vision?10:2)+' 条样本，按 SFT 模板校验。</li></ol><h3>字段解释</h3><table><thead><tr><th>字段</th><th>必填</th><th>内容</th></tr></thead><tbody><tr><td>messages</td><td>是</td><td>对话数组，role 标识 user 或 assistant；'+(vision?'图文首轮 content 包含图片块和文本块，其余轮次填写文本。':'content 填写该轮文本。')+'</td></tr>'+(vision?'<tr><td>image_url.url</td><td>是</td><td>从 ZIP 根目录定位图片，如 images/chart.png。</td></tr><tr><td>image_url.image_wh</td><td>选填</td><td>原图像素尺寸 [宽, 高]，填写时须与图片一致。</td></tr>':'')+'</tbody></table><h3>文件结构</h3><pre data-file-tree></pre><h3>对话样例</h3><pre data-conversation></pre>';
+    dlg.querySelector('[data-file-tree]').textContent=vision?'数据模板.zip\n├── train.jsonl\n└── images/\n    └── chart.png 等图片':'数据模板.jsonl';
     const sampleCode=dlg.querySelector('[data-conversation]');
     sampleCode.textContent=vision?'正在读取模板样本…':JSON.stringify(example,null,2);
     if(vision)fetch('sample/xtuner-vlm.zip').then(async response=>{
@@ -226,7 +226,7 @@
     zone.addEventListener('dragover',e=>e.preventDefault());
     zone.addEventListener('drop',e=>{e.preventDefault();add(e.dataTransfer.files);});
     input.addEventListener('change',()=>{add(input.files);input.value='';});
-    function add(picked){for(const f of picked)files=[...files.filter(x=>x.name!==f.name),f];validate();}
+    function add(picked){if(!vision&&picked.length>10){notify('单次最多上传10个文件');return;}for(const f of picked)files=[...files.filter(x=>x.name!==f.name),f];validate();}
     for (const [label,max,selector] of [['数据集名称',50,'.bc-input__suffix'],['数据集描述',200,'.bc-textarea__count']]){
       const el=field(label);el.maxLength=max;
       const update=()=>{el.parentElement.querySelector(selector).textContent=el.value.length+'/'+max;};
@@ -235,10 +235,14 @@
     const options=[...document.querySelectorAll('[aria-label="模态类型"] [role="radio"]')];
     const selectMode=()=>{
       options.forEach((el,i)=>el.setAttribute('aria-checked',String(i===Number(vision))));
-      input.accept='.zip';
-      link.href=vision?'sample/xtuner-vlm.zip':'sample/xtuner-text.zip';
-      link.download='数据模板.zip';link.textContent='下载模板';
-      note.textContent=vision?'ZIP 包含 train.jsonl 和 images/，内有 10 条单图 SFT 样本。':'ZIP 包含 train.jsonl，内有 3 条文本 SFT 样本。RL 数据另按任务环境适配。';
+      input.accept=vision?'.zip':'.jsonl';
+      zone.querySelector('.bc-dropzone__title').textContent=vision?'把文件拖到这里，或点击选择':'点击或将文件拖到此处';
+      const hint=zone.querySelector('.bc-dropzone__hint');
+      hint.style.whiteSpace=note.style.whiteSpace='pre-line';
+      hint.textContent=vision?'上传 ZIP 压缩包，内含样本清单及所需图片':'支持 .jsonl 格式，单个文件 ≤200MB\n单次最多上传10个文件';
+      link.href=vision?'sample/xtuner-vlm.zip':'sample/text-template.jsonl';
+      link.download=vision?'数据模板.zip':'数据模板.jsonl';link.textContent='下载模板';
+      note.textContent=vision?'ZIP 包含 train.jsonl 和 images/，内有 10 条单图 SFT 样本。':'模板包含SFT普通回答示例以及带思考过程的回答示例。\nRL数据集格式需适配任务环境代码，可在任务环境运行成功后下载示例数据做参考。';
     };
     options.forEach((el,i)=>el.addEventListener('click',()=>{vision=!!i;selectMode();validate();}));
     const types=[...document.querySelectorAll('[aria-label="训练类型"] [role="radio"]')];
@@ -317,13 +321,22 @@
       for(const f of files){
         const issues=[];
         try{
-          if(!/\.zip$/i.test(f.name))throw Error('请选择 ZIP 压缩包');
           const state=states.get(f);
-          const entries=await zipEntries(f,n=>{state.upload=n;progress(f);});
+          let entries,text;
+          if(vision){
+            if(!/\.zip$/i.test(f.name))throw Error('请选择 ZIP 压缩包');
+            entries=await zipEntries(f,n=>{state.upload=n;progress(f);});
+            if(!entries.has('train.jsonl'))throw Error('ZIP 根目录缺少 train.jsonl');
+            if(![...entries.keys()].some(name=>name.startsWith('images/')))throw Error('根目录缺少 images/ 图片文件');
+            text=new TextDecoder('utf-8',{fatal:true}).decode(await entries.get('train.jsonl')());
+          }else{
+            if(!/\.jsonl$/i.test(f.name))throw Error('请选择 .jsonl 文件');
+            if(f.size>200*1024*1024)throw Error('单个文件须 ≤200MB');
+            text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+            state.upload=100;
+          }
+          if(run!==revision)return;
           state.check=0;progress(f);
-          if(!entries.has('train.jsonl'))throw Error('ZIP 根目录缺少 train.jsonl');
-          if(vision&&![...entries.keys()].some(name=>name.startsWith('images/')))throw Error('根目录缺少 images/ 图片文件');
-          const text=new TextDecoder('utf-8',{fatal:true}).decode(await entries.get('train.jsonl')());
           let fileCount=0;
           const checkedImages=new Map();
           const lines=text.split(/\r?\n/);
@@ -360,7 +373,7 @@
               }
               sample ||= {messages:messages.slice(0,4)};
               fileCount++;
-            }catch(e){issues.push('train.jsonl 第 '+(i+1)+' 行 · '+e.message);}
+            }catch(e){issues.push((vision?'train.jsonl':f.name)+' 第 '+(i+1)+' 行 · '+e.message);}
           }
           if(!fileCount&&!issues.length)throw Error('样本清单为空');
           count+=fileCount;
