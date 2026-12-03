@@ -65,3 +65,7 @@
 .prd-page-controls .prd-current,.prd-page-controls>button{min-width:28px;height:28px}
 .prd-page-controls select{min-width:96px;height:28px}
 
+
+.prd-table-scroll .prd-row-menu{position:fixed;inset:auto;margin:0;min-width:96px;padding:4px}
+.prd-row-menu:popover-open{display:grid}
+.prd-row-menu>button{display:block;width:100%;margin:0;padding:7px 12px;text-align:left}

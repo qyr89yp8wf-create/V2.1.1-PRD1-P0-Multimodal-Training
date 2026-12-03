@@ -31,6 +31,9 @@
     const scroller=document.createElement('div');scroller.className='prd-table-scroll';scroller.tabIndex=0;
     scroller.setAttribute('aria-label','横向滚动表格');table.before(scroller);scroller.append(table);
     scroller.addEventListener('scroll',()=>closePopovers());
+    const dismissRowMenu=()=>scroller.querySelector('.prd-row-menu:popover-open')?.hidePopover();
+    document.addEventListener('scroll',dismissRowMenu,true);
+    window.addEventListener('resize',dismissRowMenu);
     const guide=document.querySelector('.bc-steps'), header=document.querySelector('.bc-page-header');
     const button=(text,cls='')=>Object.assign(document.createElement('button'),{type:'button',textContent:text,className:cls});
     const toggle=button('收起说明','prd-intro-toggle');
@@ -113,11 +116,23 @@
       cell.append(action('编辑',row,isTrain?!editable(row):row.state==='已发布'),action('详情',row));
       if(isTrain){
         cell.append(action('复制',row));
-        const more=document.createElement('details');more.className='prd-pop prd-more';
-        const summary=document.createElement('summary');summary.textContent='更多';
-        const panel=document.createElement('div');panel.className='prd-pop-body';
+        const more=button('更多','bc-text-btn prd-more');
+        const panel=document.createElement('div');
+        panel.className='prd-pop-body prd-row-menu';
+        panel.popover='auto';
+        more.popoverTargetElement=panel;
         panel.append(action('终止',row,!['queued','running'].includes(row.status)),action('删除',row,row.status!=='draft'));
-        more.append(summary,panel);more.addEventListener('toggle',()=>{if(more.open){closePopovers(more);placePopover(more,panel);}});cell.append(more);
+        panel.addEventListener('click',()=>panel.hidePopover(),true);
+        panel.addEventListener('beforetoggle',e=>{
+          if(e.newState!=='open')return;
+          closePopovers();
+          const rect=more.getBoundingClientRect();
+          panel.style.right=Math.max(8,innerWidth-rect.right)+'px';
+          const above=rect.bottom+92>innerHeight && rect.top>92;
+          panel.style.top=above?'auto':(rect.bottom+4)+'px';
+          panel.style.bottom=above?(innerHeight-rect.top+4)+'px':'auto';
+        });
+        cell.append(more,panel);
       }else cell.append(action('发布',row,row.state==='已发布'),action('删除',row,row.state==='已发布'));
     }
     function draw(){
