@@ -63,3 +63,18 @@ dialog.prd-template-drawer{border-radius:0}
 .prd-selection .prd-selected-datasets th:nth-child(4){width:17%}
 .prd-selection .prd-selected-datasets :is(th,td):last-child{text-align:right}
 .prd-selection .prd-selected-datasets button{color:var(--bc-color-text-danger)}
+
+.prd-files:not(:empty){border-color:var(--bc-color-border-subtle);overflow-x:auto;border-radius:var(--bc-radius-lg)}
+.prd-upload-table{width:100%;min-width:630px;table-layout:fixed;border-collapse:collapse;font:var(--bc-text-body-13);text-align:left}
+.prd-upload-table :is(th,td){height:44px;padding:0 10px;box-sizing:border-box}
+.prd-upload-table th{font-weight:500;background:var(--bc-color-bg-muted);white-space:nowrap}
+.prd-upload-table td{border-top:1px solid var(--bc-color-border-subtle)}
+.prd-upload-table th:first-child{width:25%}
+.prd-upload-table th:nth-child(2){width:10%}
+.prd-upload-table th:nth-child(5){width:26%}
+.prd-upload-table th:last-child{width:8%}
+.prd-upload-table td:first-child>span,.prd-upload-table .prd-upload-error{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prd-upload-table .prd-upload-error{color:var(--bc-color-text-danger);cursor:help}
+.prd-upload-table .prd-error-tooltip{white-space:normal}
+.prd-upload-table td button{background:none;border:0;cursor:pointer;font:inherit;font-size:18px}
+.prd-upload-table .prd-upload-empty{text-align:center;color:var(--bc-color-text-secondary);height:64px}

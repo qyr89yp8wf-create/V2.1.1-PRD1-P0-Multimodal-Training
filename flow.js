@@ -115,9 +115,16 @@
     document.addEventListener('click',e=>{if(!host.contains(e.target))show(false);});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){show(false);trigger.focus();}});
   }
-  async function zipEntries(file) {
+  async function zipEntries(file, onRead) {
     if(file.size > 50*1024**2)throw Error('原型仅支持不超过 50 MB 的 ZIP');
-    const bytes=new Uint8Array(await file.arrayBuffer()), view=new DataView(bytes.buffer);
+    const buffer=onRead?await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onprogress=e=>{if(e.lengthComputable)onRead(Math.floor(100*e.loaded/e.total));};
+      reader.onload=()=>{onRead(100);resolve(reader.result);};
+      reader.onerror=()=>reject(Error('文件读取失败，请重新选择文件'));
+      reader.readAsArrayBuffer(file);
+    }):await file.arrayBuffer();
+    const bytes=new Uint8Array(buffer), view=new DataView(bytes.buffer);
     let end=bytes.length-22;
     while(end>=Math.max(0,bytes.length-65557)&&view.getUint32(end,true)!==0x06054b50)end--;
     if(end<0||end<bytes.length-65557||view.getUint32(end,true)!==0x06054b50)throw Error('无法读取 ZIP 目录');
@@ -248,12 +255,27 @@
     async function validate(){
       const run=++revision;outcome=null;submit.disabled=true;
       const errors=new Map();let count=0,sample=null;
+      const states=new Map(files.map(f=>[f,{upload:0,check:null,done:false}]));
+      const cells=new Map();
+      function progress(f){
+        const state=states.get(f), cell=cells.get(f);
+        cell.upload.textContent=state.upload+'%';
+        cell.check.textContent=state.check===null?'待校验':state.check+'%';
+      }
       function render(busy){
-        list.replaceChildren();
+        const table=document.createElement('table');table.className='prd-upload-table';
+        table.setAttribute('aria-label','上传文件');
+        const header=table.createTHead().insertRow();
+        for(const title of ['文件名称','大小','上传进度','校验进度','校验结果','操作']){
+          const th=document.createElement('th');th.textContent=title;header.append(th);
+        }
+        const body=table.createTBody();list.replaceChildren(table);
+        if(!files.length){const empty=body.insertRow().insertCell();empty.colSpan=6;empty.className='prd-upload-empty';empty.textContent='暂无文件';}
         for(const f of files){
-          const row=document.createElement('div');row.className='prd-file-row';
+          const row=body.insertRow();
           const name=Object.assign(document.createElement('span'),{textContent:f.name});
-          const status=Object.assign(document.createElement('span'),{textContent:busy?'校验中':'已上传'});
+          name.title=f.name;
+          const status=Object.assign(document.createElement('span'),{textContent:states.get(f).done?'通过':'—'});
           if(errors.has(f)){
             const issues=errors.get(f);
             status.className='prd-upload-error';
@@ -266,7 +288,7 @@
             const title=document.createElement('strong');title.textContent='校验未通过 · '+issues.length+' 项错误';
             const details=document.createElement('ol');
             for(const issue of issues){const li=document.createElement('li');li.textContent=issue;details.append(li);}
-            tip.append(title,details);row.append(tip);
+            tip.append(title,details);status.append(tip);
             let timer;
             const close=()=>{clearTimeout(timer);tip.hidePopover();};
             const leave=()=>{timer=setTimeout(()=>{if(!tip.matches(':hover')&&!status.matches(':hover,:focus'))close();},150);};
@@ -284,7 +306,9 @@
           const remove=Object.assign(document.createElement('button'),{type:'button',textContent:'×'});
           remove.setAttribute('aria-label','移除 '+f.name);
           remove.addEventListener('click',()=>{files=files.filter(x=>x!==f);validate();});
-          row.append(name,status,size,remove);list.append(row);
+          row.insertCell().append(name);row.insertCell().append(size);
+          cells.set(f,{upload:row.insertCell(),check:row.insertCell()});progress(f);
+          row.insertCell().append(status);row.insertCell().append(remove);
         }
 
       }
@@ -293,13 +317,17 @@
         const issues=[];
         try{
           if(!/\.zip$/i.test(f.name))throw Error('请选择 ZIP 压缩包');
-          const entries=await zipEntries(f);
+          const state=states.get(f);
+          const entries=await zipEntries(f,n=>{state.upload=n;progress(f);});
+          state.check=0;progress(f);
           if(!entries.has('train.jsonl'))throw Error('ZIP 根目录缺少 train.jsonl');
           if(vision&&![...entries.keys()].some(name=>name.startsWith('images/')))throw Error('根目录缺少 images/ 图片文件');
           const text=new TextDecoder('utf-8',{fatal:true}).decode(await entries.get('train.jsonl')());
           let fileCount=0;
           const checkedImages=new Map();
-          for(const [i,line] of text.split(/\r?\n/).entries()){
+          const lines=text.split(/\r?\n/);
+          for(const [i,line] of lines.entries()){
+            const percent=Math.floor(100*i/lines.length);if(state.check!==percent){state.check=percent;progress(f);}
             if(!line.trim())continue;
             try{
               const r=JSON.parse(line);
@@ -337,6 +365,10 @@
           count+=fileCount;
         }catch(e){issues.push(e instanceof RangeError?'ZIP 文件损坏':e.message);}
         if(issues.length)errors.set(f,issues);
+        const state=states.get(f);state.done=true;
+        if(state.upload===100)state.check=100;
+        if(run!==revision)return;
+        render(false);
       }
       if(run!==revision)return;
       render(false);
