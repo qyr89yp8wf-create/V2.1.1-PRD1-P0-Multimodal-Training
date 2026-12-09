@@ -54,6 +54,16 @@
    const groups=(await packs).filter(pack=>pack.items.has('train.jsonl'));
    if(!groups.length){host.append(el('p','暂无可预览的样本，请重新导入原始 ZIP。'));return;}
    const limit=10;
+   let samplesLeft=limit,imagesLeft=limit;
+   const previews=groups.map(pack=>{
+     const paths=[...new Set(pack.lines.map(line=>{const r=JSON.parse(line);const parts=r.messages?.[0]?.content;return Array.isArray(parts)?parts.find(p=>p.type==='image_url')?.image_url?.url:'images/'+r.image;}))]
+       .filter(path=>pack.items.has(path));
+     const lines=pack.lines.slice(0,samplesLeft);
+     const images=paths.slice(0,imagesLeft);
+     samplesLeft-=lines.length;
+     imagesLeft-=images.length;
+     return {lines,images,totalImages:paths.length};
+   });
    const tabs=el('div','','vd-tabs');
    tabs.setAttribute('role','tablist');
    tabs.setAttribute('aria-label','图文数据预览');
@@ -111,7 +121,7 @@
    codeBox.tabIndex=0;
    codeBox.setAttribute('aria-label','train.jsonl 样本预览');
    codeBox.append(code);
-   panels[0].append(manifestBar,el('p','每个数据包最多预览前 '+limit+' 条样本。导出可查看完整清单。','vd-preview-hint'),codeBox);
+   panels[0].append(manifestBar,el('p','整个数据集最多预览前 '+limit+' 条样本。切换数据包可查看其入选样本，导出可查看该包完整清单。','vd-preview-hint'),codeBox);
 
    const pictureBar=el('header','','vd-preview-bar');
    const pictureCount=el('strong');
@@ -120,22 +130,22 @@
    directory.setAttribute('aria-label','包内图片路径');
    pictureBar.append(pictureCount);
    if(groups.length>1)pictureBar.append(pictureSource);
-   panels[1].append(pictureBar,el('p','按首次引用顺序，每个数据包最多预览 '+limit+' 张图片。','vd-preview-hint'),directory);
+   panels[1].append(pictureBar,el('p','按首次引用顺序，整个数据集最多预览 '+limit+' 张图片。','vd-preview-hint'),directory);
 
    function showPackage(index){
      const pack=groups[index];
+     const preview=previews[index];
      source.value=pictureSource.value=String(index);
-     manifestCount.textContent='train.jsonl · 预览 '+Math.min(limit,pack.lines.length)+' / '+pack.lines.length+' 条';
-     code.textContent=pack.lines.slice(0,limit).join('\n');
+     manifestCount.textContent='train.jsonl · 预览 '+preview.lines.length+' / '+pack.lines.length+' 条';
+     code.textContent=preview.lines.join('\n') || '该包没有入选本次预览的样本。';
      exportFile.onclick=async()=>{
        const bytes=await pack.items.get('train.jsonl')();
        download(new Blob([bytes],{type:'application/x-ndjson'}),'train.jsonl');
      };
-     const paths=[...new Set(pack.lines.map(line=>{const r=JSON.parse(line);const parts=r.messages?.[0]?.content;return Array.isArray(parts)?parts.find(p=>p.type==='image_url')?.image_url?.url:'images/'+r.image;}))]
-       .filter(path=>pack.items.has(path));
-     pictureCount.textContent='images/ · 预览 '+Math.min(limit,paths.length)+' / '+paths.length+' 张';
+     pictureCount.textContent='images/ · 预览 '+preview.images.length+' / '+preview.totalImages+' 张';
      directory.replaceChildren();
-     const queue=paths.slice(0,limit).map(path=>{
+     if(!preview.images.length)directory.append(el('li','该包没有入选本次预览的图片。'));
+     const queue=preview.images.map(path=>{
        const entry=el('li');
        const frame=el('div','','vd-image-frame');
        frame.setAttribute('aria-busy','true');
