@@ -80,3 +80,10 @@ html[data-bc-layout] .ant-table .ant-table-tbody > tr:not(.ant-table-measure-row
 
 /* The pagination footer supplies the single separator below the final row. */
 .prd-reference-list .bc-table tbody tr:last-child > td {border-bottom:0}
+
+.prd-detail-loading.prd-dataset-summary{display:block;overflow:auto}
+.prd-dataset-summary header{display:flex;align-items:center;justify-content:space-between;font:var(--bc-text-heading-16)}
+.prd-dataset-summary h3{margin:24px 0 16px;font:var(--bc-text-title-14)}
+.prd-dataset-summary dl{display:grid;grid-template-columns:100px 1fr;gap:12px;margin:0 0 24px}
+.prd-dataset-summary dt,.prd-dataset-summary [role=status]{color:var(--bc-color-text-secondary)}
+.prd-dataset-summary dd{margin:0}

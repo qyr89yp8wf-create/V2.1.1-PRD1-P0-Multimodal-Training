@@ -17,9 +17,26 @@
     const retry=document.createElement('button');
     retry.className='bc-text-btn';retry.textContent='重试';retry.hidden=true;
     loading.append(message,retry,cancel);
+    if(!isTrain){
+      const title=document.createElement('strong');
+      title.textContent=row.name;
+      cancel.textContent='关闭';
+      const heading=document.createElement('header');
+      heading.append(title,cancel);
+      const section=document.createElement('h3');
+      section.textContent='基础信息';
+      const fields=document.createElement('dl');
+      for(const [label,value] of Object.entries({'数据集名称':row.name,'状态':row.state,'模态类型':row.mode==='图文'?'图文理解':row.mode,'数据用途':row.use,'样本量':row.count})){
+        const term=document.createElement('dt'),description=document.createElement('dd');
+        term.textContent=label;description.textContent=value??'—';fields.append(term,description);
+      }
+      message.textContent='正在加载文件清单与预览…';
+      loading.classList.add('prd-dataset-summary');
+      loading.replaceChildren(heading,section,fields,message,retry);
+    }
     document.body.append(loading);
     const timer=setTimeout(()=>{
-      message.textContent=frame.title+'加载时间较长';
+      message.textContent=isTrain?'训练任务详情加载时间较长':'文件清单与预览仍在加载，可重试';
       retry.hidden=false;
     },10000);
     function ready(){clearTimeout(timer);loading.remove();}
