@@ -138,13 +138,15 @@
        for(const {path,pack,frame} of queue){
          if(!frame.isConnected)return;
          frame.replaceChildren(el('span','图片加载中…','vd-image-status is-loading'));
+         // Keep the initial loading state perceptible for fast local ZIP images.
+         const firstPaint=frame===queue[0].frame ? new Promise(resolve=>setTimeout(resolve,450)) : Promise.resolve();
          let url;
          try{
            const bytes=await pack.items.get(path)();
            if(!frame.isConnected)return;
            url=objectURL(new Blob([bytes]));
            const img=el('img');img.alt=path;img.src=url;
-           await img.decode();
+           await Promise.all([img.decode(),firstPaint]);
            if(frame.isConnected)frame.replaceChildren(img);
          }catch{
            frame.replaceChildren(el('span','图片读取失败'));

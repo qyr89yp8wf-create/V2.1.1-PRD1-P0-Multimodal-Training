@@ -31,7 +31,7 @@
       trigger?.focus();
     }};
     const route = isTrain ? '/model/train?taskId=' + encodeURIComponent(row.id) : '/data/datasets';
-    frame.src = 'reference-ui/index.html#' + route;
+    frame.src = 'reference-ui/index.html?v=merged2#' + route;
     document.body.append(frame);
   }
   window.PRDDetail = {open};
