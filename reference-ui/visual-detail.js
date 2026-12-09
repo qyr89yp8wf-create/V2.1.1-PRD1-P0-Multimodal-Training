@@ -110,14 +110,14 @@
    codeBox.tabIndex=0;
    codeBox.setAttribute('aria-label','train.jsonl 样本预览');
    codeBox.append(code);
-   panels[0].append(manifestBar,el('p','整个数据集最多预览前 '+limit+' 条样本。导出可查看全部样本。','vd-preview-hint'),codeBox);
+   panels[0].append(manifestBar,el('p','仅展示部分内容，完整数据请导出查看','vd-preview-hint'),codeBox);
 
    const pictureBar=el('header','','vd-preview-bar');
    const pictureCount=el('strong');
    const directory=el('ul','','vd-directory');
    directory.setAttribute('aria-label','包内图片路径');
    pictureBar.append(pictureCount);
-   panels[1].append(pictureBar,el('p','按首次引用顺序，整个数据集最多预览 '+limit+' 张图片。','vd-preview-hint'),directory);
+   panels[1].append(pictureBar,el('p','仅展示部分内容，完整数据请导出查看','vd-preview-hint'),directory);
 
    manifestCount.textContent='样本清单 · 预览 '+Math.min(limit,lines.length)+' / '+lines.length+' 条';
    code.textContent=lines.slice(0,limit).join('\n');
