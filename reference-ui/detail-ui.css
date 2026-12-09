@@ -33,3 +33,9 @@
 .sft-text-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.sft-text-grid article{min-width:0}.sft-text-chart{width:100%;height:238px}
 .vd-files details+details{margin-top:8px}
 .vd-files summary button{float:right;border:0;background:transparent;color:var(--bc-color-text-accent);font:inherit;padding:0 4px}
+
+.vd-preview-hint{font:var(--bc-text-body-13);color:var(--bc-color-text-secondary);margin:0 0 10px}
+.vd-image-status{display:inline-flex;align-items:center;gap:8px}
+.vd-image-status.is-loading::before{content:'';width:14px;height:14px;border:2px solid var(--bc-color-border-subtle);border-top-color:var(--bc-color-text-accent);border-radius:50%;animation:vd-spin .8s linear infinite}
+@keyframes vd-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vd-image-status.is-loading::before{animation:none}}

@@ -60,12 +60,14 @@
    const labels=['样本清单','图片目录'];
    const buttons=labels.map(label=>el('button',label));
    const panels=labels.map(()=>el('div','','vd-tab-panel'));
+   let startImages;
    function selectTab(index){
      buttons.forEach((button,i)=>{
        button.setAttribute('aria-selected',String(i===index));
        button.tabIndex=i===index?0:-1;
        panels[i].hidden=i!==index;
      });
+     if(index===1)startImages?.();
    }
    buttons.forEach((button,index)=>{
      const panel=panels[index];
@@ -109,7 +111,7 @@
    codeBox.tabIndex=0;
    codeBox.setAttribute('aria-label','train.jsonl 样本预览');
    codeBox.append(code);
-   panels[0].append(manifestBar,codeBox);
+   panels[0].append(manifestBar,el('p','每个数据包最多预览前 '+limit+' 条样本。导出可查看完整清单。','vd-preview-hint'),codeBox);
 
    const pictureBar=el('header','','vd-preview-bar');
    const pictureCount=el('strong');
@@ -118,7 +120,7 @@
    directory.setAttribute('aria-label','包内图片路径');
    pictureBar.append(pictureCount);
    if(groups.length>1)pictureBar.append(pictureSource);
-   panels[1].append(pictureBar,directory);
+   panels[1].append(pictureBar,el('p','按首次引用顺序，每个数据包最多预览 '+limit+' 张图片。','vd-preview-hint'),directory);
 
    function showPackage(index){
      const pack=groups[index];
@@ -133,27 +135,37 @@
        .filter(path=>pack.items.has(path));
      pictureCount.textContent='images/ · 预览 '+Math.min(limit,paths.length)+' / '+paths.length+' 张';
      directory.replaceChildren();
-     for(const path of paths.slice(0,limit)){
+     const queue=paths.slice(0,limit).map(path=>{
        const entry=el('li');
-       const caption=el('code',path);
        const frame=el('div','','vd-image-frame');
-       const fail=()=>frame.replaceChildren(el('span','图片读取失败'));
-       entry.append(caption,frame);
+       frame.setAttribute('aria-busy','true');
+       frame.append(el('span','等待加载','vd-image-status'));
+       entry.append(el('code',path),frame);
        directory.append(entry);
-       pack.items.get(path)().then(bytes=>{
+       return {path,frame};
+     });
+     startImages=async()=>{
+       startImages=null;
+       for(const {path,frame} of queue){
          if(!frame.isConnected)return;
-         const img=el('img');
-         img.alt=path;
-         img.onload=img.onerror=event=>{
-           URL.revokeObjectURL(url);
-           objURLs.delete(url);
-           if(event.type==='error')fail();
-         };
-         const url=objectURL(new Blob([bytes]));
-         img.src=url;
-         frame.append(img);
-       }).catch(fail);
-     }
+         frame.replaceChildren(el('span','图片加载中…','vd-image-status is-loading'));
+         let url;
+         try{
+           const bytes=await pack.items.get(path)();
+           if(!frame.isConnected)return;
+           url=objectURL(new Blob([bytes]));
+           const img=el('img');img.alt=path;img.src=url;
+           await img.decode();
+           if(frame.isConnected)frame.replaceChildren(img);
+         }catch{
+           frame.replaceChildren(el('span','图片读取失败'));
+         }finally{
+           frame.setAttribute('aria-busy','false');
+           if(url){URL.revokeObjectURL(url);objURLs.delete(url);}
+         }
+       }
+     };
+     if(!panels[1].hidden)startImages();
    }
    source.onchange=event=>showPackage(Number(event.target.value));
    pictureSource.onchange=source.onchange;
