@@ -54,15 +54,13 @@
    const groups=(await packs).filter(pack=>pack.items.has('train.jsonl'));
    if(!groups.length){host.append(el('p','暂无可预览的样本，请重新导入原始 ZIP。'));return;}
    const limit=10;
-   let samplesLeft=limit,imagesLeft=limit;
-   const previews=groups.map(pack=>{
-     const paths=[...new Set(pack.lines.map(line=>{const r=JSON.parse(line);const parts=r.messages?.[0]?.content;return Array.isArray(parts)?parts.find(p=>p.type==='image_url')?.image_url?.url:'images/'+r.image;}))]
-       .filter(path=>pack.items.has(path));
-     const lines=pack.lines.slice(0,samplesLeft);
-     const images=paths.slice(0,imagesLeft);
-     samplesLeft-=lines.length;
-     imagesLeft-=images.length;
-     return {lines,images,totalImages:paths.length};
+   const lines=groups.flatMap(pack=>pack.lines);
+   const images=groups.flatMap(pack=>{
+     const paths=new Set(pack.lines.map(line=>{
+       const sample=JSON.parse(line),parts=sample.messages?.[0]?.content;
+       return Array.isArray(parts)?parts.find(p=>p.type==='image_url')?.image_url?.url:'images/'+sample.image;
+     }));
+     return [...paths].filter(path=>pack.items.has(path)).map(path=>({path,pack}));
    });
    const tabs=el('div','','vd-tabs');
    tabs.setAttribute('role','tablist');
@@ -106,57 +104,38 @@
    const manifestCount=el('strong');
    const exportFile=el('button','导出样本清单','vd-action');
    exportFile.type='button';
-   const source=el('select');
-   source.setAttribute('aria-label','预览来源 ZIP');
-   groups.forEach((pack,index)=>{
-     const option=el('option',pack.name);
-     option.value=String(index);
-     source.append(option);
-   });
-   manifestBar.append(manifestCount);
-   if(groups.length>1)manifestBar.append(source);
-   manifestBar.append(exportFile);
+   manifestBar.append(manifestCount,exportFile);
    const code=el('code');
    const codeBox=el('pre','','vd-code');
    codeBox.tabIndex=0;
    codeBox.setAttribute('aria-label','train.jsonl 样本预览');
    codeBox.append(code);
-   panels[0].append(manifestBar,el('p','整个数据集最多预览前 '+limit+' 条样本。切换数据包可查看其入选样本，导出可查看该包完整清单。','vd-preview-hint'),codeBox);
+   panels[0].append(manifestBar,el('p','整个数据集最多预览前 '+limit+' 条样本。导出可查看全部样本。','vd-preview-hint'),codeBox);
 
    const pictureBar=el('header','','vd-preview-bar');
    const pictureCount=el('strong');
-   const pictureSource=source.cloneNode(true);
    const directory=el('ul','','vd-directory');
    directory.setAttribute('aria-label','包内图片路径');
    pictureBar.append(pictureCount);
-   if(groups.length>1)pictureBar.append(pictureSource);
    panels[1].append(pictureBar,el('p','按首次引用顺序，整个数据集最多预览 '+limit+' 张图片。','vd-preview-hint'),directory);
 
-   function showPackage(index){
-     const pack=groups[index];
-     const preview=previews[index];
-     source.value=pictureSource.value=String(index);
-     manifestCount.textContent='train.jsonl · 预览 '+preview.lines.length+' / '+pack.lines.length+' 条';
-     code.textContent=preview.lines.join('\n') || '该包没有入选本次预览的样本。';
-     exportFile.onclick=async()=>{
-       const bytes=await pack.items.get('train.jsonl')();
-       download(new Blob([bytes],{type:'application/x-ndjson'}),'train.jsonl');
-     };
-     pictureCount.textContent='images/ · 预览 '+preview.images.length+' / '+preview.totalImages+' 张';
-     directory.replaceChildren();
-     if(!preview.images.length)directory.append(el('li','该包没有入选本次预览的图片。'));
-     const queue=preview.images.map(path=>{
+   manifestCount.textContent='样本清单 · 预览 '+Math.min(limit,lines.length)+' / '+lines.length+' 条';
+   code.textContent=lines.slice(0,limit).join('\n');
+   exportFile.onclick=()=>download(new Blob([lines.join('\n')+'\n'],{type:'application/x-ndjson'}),'train.jsonl');
+   pictureCount.textContent='图片目录 · 预览 '+Math.min(limit,images.length)+' / '+images.length+' 张';
+   if(!images.length)directory.append(el('li','暂无可预览的图片。'));
+   const queue=images.slice(0,limit).map(({path,pack})=>{
        const entry=el('li');
        const frame=el('div','','vd-image-frame');
        frame.setAttribute('aria-busy','true');
        frame.append(el('span','等待加载','vd-image-status'));
        entry.append(el('code',path),frame);
        directory.append(entry);
-       return {path,frame};
+       return {path,pack,frame};
      });
      startImages=async()=>{
        startImages=null;
-       for(const {path,frame} of queue){
+       for(const {path,pack,frame} of queue){
          if(!frame.isConnected)return;
          frame.replaceChildren(el('span','图片加载中…','vd-image-status is-loading'));
          let url;
@@ -175,11 +154,6 @@
          }
        }
      };
-     if(!panels[1].hidden)startImages();
-   }
-   source.onchange=event=>showPackage(Number(event.target.value));
-   pictureSource.onchange=source.onchange;
-   showPackage(0);
  }
  function update(){
    const panel=document.querySelector('[id$="-panel-basic_info"]');
